@@ -1,0 +1,181 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+  <img src="docs/images/banner.png" alt="Notch Island" width="460">
+</picture>
+
+<h3>The notch, on every Mac.</h3>
+
+<p>
+  Notch Island is a free, open-source app that puts a MacBook Pro-style notch at the top of your screen.<br>
+  It doesn't do anything else. It just looks the part.
+</p>
+
+<p>
+  <a href="https://github.com/sinqanz/notch-island/releases/latest"><img src="https://img.shields.io/github/v/release/sinqanz/notch-island?style=for-the-badge&label=Release&color=C2410C&labelColor=2A0B20" alt="Latest release"></a>
+  <a href="https://github.com/sinqanz/notch-island/releases"><img src="https://img.shields.io/github/downloads/sinqanz/notch-island/total?style=for-the-badge&label=Downloads&color=FF6A2B&labelColor=2A0B20" alt="Downloads"></a>
+  <a href="https://github.com/sinqanz/notch-island/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/sinqanz/notch-island/build.yml?branch=main&style=for-the-badge&label=Build&labelColor=2A0B20" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/sinqanz/notch-island?style=for-the-badge&label=License&color=C2410C&labelColor=2A0B20" alt="License"></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Swift-5.8+-FF6A2B?style=flat-square&logo=swift&logoColor=white&labelColor=4D0A33" alt="Swift 5.8+">
+  <img src="https://img.shields.io/badge/SwiftUI_+_AppKit-native-FF6A2B?style=flat-square&logo=apple&logoColor=white&labelColor=4D0A33" alt="SwiftUI and AppKit">
+  <img src="https://img.shields.io/badge/macOS-13_Ventura+-FF6A2B?style=flat-square&logo=macos&logoColor=white&labelColor=4D0A33" alt="macOS 13 Ventura or later">
+  <img src="https://img.shields.io/badge/Intel_+_Apple_silicon-universal-FF6A2B?style=flat-square&labelColor=4D0A33" alt="Universal app">
+</p>
+
+<p>
+  <a href="#download"><b>Download</b></a>
+  &nbsp;·&nbsp;
+  <a href="#supported-macs"><b>Supported Macs</b></a>
+  &nbsp;·&nbsp;
+  <a href="#features"><b>Features</b></a>
+  &nbsp;·&nbsp;
+  <a href="#building-from-source"><b>Build from source</b></a>
+</p>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+  <img src="docs/images/hero-light.png" alt="A MacBook Pro 2017 with the Notch Island notch at the top of its screen, next to the Notch Island settings window" width="920">
+</picture>
+
+</div>
+
+<br>
+
+## Features
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>Looks like the real one</h3>
+      A flat top that sits flush with the screen edge, soft shoulders that flow into the menu bar and smooth, continuous corners. The same shape as the notch on the new MacBook Pro.
+    </td>
+    <td width="33%" valign="top">
+      <h3>True to size</h3>
+      On Macs without a notch, the island is as big as the notch of a 14-inch MacBook Pro, measured in millimetres. It looks right on every display and at every resolution.
+    </td>
+    <td width="33%" valign="top">
+      <h3>Scale it your way</h3>
+      Set the width, the height (from the top edge all the way to the bottom of the screen), the corner radius and the shoulders. Or pick one of four presets.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>Springy</h3>
+      Every change animates with a gentle spring, just like the Dynamic Island. You can turn it off.
+    </td>
+    <td width="33%" valign="top">
+      <h3>Never in the way</h3>
+      Clicks go straight through the island. There's no Dock icon, just a small notch icon in the menu bar.
+    </td>
+    <td width="33%" valign="top">
+      <h3>Any display</h3>
+      Built-in screen or external monitor, in full-screen apps and on every Space. Starts at login if you want it to.
+    </td>
+  </tr>
+</table>
+
+## Supported Macs
+
+Notch Island gets new Mac models regularly, roughly once a month. Each model is fine-tuned and checked on the real machine before it shows up here.
+
+| Mac | Model identifier | Since |
+|-----|------------------|-------|
+| MacBook Pro 13-inch (2017) | `MacBookPro14,1` · `MacBookPro14,2` | 1.0 |
+| MacBook Pro 15-inch (2017) | `MacBookPro14,3` | 1.0 |
+
+Notch Island runs on every Mac with macOS 13 Ventura or later. On a Mac that isn't on the list yet it works the same way, it just hasn't been fine-tuned for that model. On a Mac with a real notch, the island takes on the notch's exact size.
+
+Not sure which Mac you have? Run `sysctl -n hw.model` in Terminal.
+
+### Up next
+
+- [ ] MacBook Pro 2018 and 2019
+- [ ] MacBook Pro 2020 (Intel)
+- [ ] MacBook Air with Retina display (2018–2020)
+- [ ] English interface (the app is in German for now)
+
+Want your Mac to be next? [Request it here](https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml).
+
+## Download
+
+<table>
+  <tr>
+    <td><b>macOS 13+</b></td>
+    <td>
+      <a href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg"><img src="https://img.shields.io/badge/Intel_+_Apple_silicon-.dmg-C2410C?style=for-the-badge&labelColor=2A0B20" alt="Download Notch Island for macOS"></a>
+    </td>
+  </tr>
+</table>
+
+### Is it safe to install?
+
+Notch Island isn't signed with a paid Apple developer certificate yet, so macOS shows a warning the first time you open it. Instead of a certificate, you get something you can check yourself:
+
+- **The code is public.** Everything Notch Island does is in this repository, in about 650 lines of Swift.
+- **The disk image is built by GitHub.** Every release is built by [GitHub Actions](.github/workflows/release.yml) straight from this code, not on someone's computer.
+- **Every download can be verified.** Releases come with a `SHA256SUMS.txt` file and a GitHub build attestation that proves the file came from this repository:
+
+  ```sh
+  gh attestation verify NotchIsland-macos.dmg --repo sinqanz/notch-island
+  ```
+
+<details>
+<summary><b>Opening Notch Island the first time</b></summary>
+
+<br>
+
+1. Open the disk image and drag **Notch Island** into **Applications**.
+2. Open Notch Island once and close the warning.
+3. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+
+</details>
+
+## Getting started
+
+1. Open Notch Island. The island appears at the top of your MacBook's screen and the settings window opens.
+2. Pick a preset or drag the sliders until it looks the way you like.
+3. Close the window. Notch Island keeps running in the menu bar. Click the notch icon there to change something later or to quit.
+
+## Privacy
+
+Notch Island runs entirely on your Mac. There are no accounts, no analytics and no network requests, and it doesn't ask for any permissions. The only thing it saves is your settings.
+
+## Building from source
+
+Notch Island is written in Swift with SwiftUI and AppKit. You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`). No Xcode project, no dependencies.
+
+```sh
+git clone https://github.com/sinqanz/notch-island.git
+cd notch-island
+./build.sh
+```
+
+| Command | What it does |
+|---------|--------------|
+| `./build.sh` | Builds `Notch Island.app` for Intel and Apple silicon and packs it into `dist/NotchIsland-macos.dmg` |
+| `swift Tools/make_icon.swift icon.png` | Draws the app icon |
+| `swift Tools/make_promo.swift docs/images build/icon-1024.png docs/images/settings-light.png docs/images/settings-dark.png "MacBook Pro 2017" "December"` | Draws the images in this README |
+
+### Adding a Mac model
+
+Add the model to `Sources/MacModels.swift`, check the island on the real machine, then add a row to [Supported Macs](#supported-macs) and an entry to the [changelog](CHANGELOG.md).
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. The quickest way to help is to [request your Mac](https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml) and tell us how the island looks on it.
+
+## License
+
+Notch Island is released under the [Apache License 2.0](LICENSE).
+
+<br>
+
+<div align="center">
+  <sub>Mac, MacBook Pro and Dynamic Island are trademarks of Apple Inc. Notch Island is an independent project and isn't affiliated with or endorsed by Apple.</sub>
+</div>
