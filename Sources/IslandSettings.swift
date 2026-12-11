@@ -8,14 +8,14 @@ enum IslandPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .notch: return "Echte Notch"
-        case .wide: return "Breit"
-        case .medium: return "Mittel"
-        case .large: return "Groß"
+        case .notch: return "Real Notch"
+        case .wide: return "Wide"
+        case .medium: return "Medium"
+        case .large: return "Large"
         }
     }
 
-    /// Werte relativ zur natürlichen Notch-Größe des Bildschirms.
+    /// Values relative to the screen's natural notch size.
     func values(base: CGSize) -> (width: Double, height: Double, bottom: Double, top: Double) {
         let w = Double(base.width), h = Double(base.height)
         switch self {
@@ -36,7 +36,7 @@ final class IslandSettings: ObservableObject {
     @Published var bottomRadius: Double { didSet { defaults.set(bottomRadius, forKey: Keys.bottom) } }
     @Published var topRadius: Double { didSet { defaults.set(topRadius, forKey: Keys.top) } }
     @Published var springAnimation: Bool { didSet { defaults.set(springAnimation, forKey: Keys.spring) } }
-    /// Name des Bildschirms; leer = automatisch (eingebautes MacBook-Display).
+    /// The display's name; empty means automatic (the MacBook's built-in display).
     @Published var screenName: String { didSet { defaults.set(screenName, forKey: Keys.screen) } }
 
     let isFirstLaunch: Bool

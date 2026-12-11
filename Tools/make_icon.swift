@@ -1,4 +1,4 @@
-// Zeichnet das App-Icon (1024×1024 PNG): MacBook-Pro-Wallpaper-Look mit schwarzer Notch oben.
+// Draws the app icon (1024 × 1024 PNG): a colourful wallpaper with a black notch at the top.
 import AppKit
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon-1024.png"
@@ -16,7 +16,7 @@ func gradient(_ colors: [CGColor], _ locs: [CGFloat]) -> CGGradient {
     CGGradient(colorsSpace: cs, colors: colors as CFArray, locations: locs)!
 }
 
-// Icon-Grundform (macOS-Raster: 824 px Inhalt, Ecken ~185 px)
+// Icon shape (macOS grid: 824 px content, ~185 px corners)
 let box = CGRect(x: 100, y: 100, width: 824, height: 824)
 let squircle = CGPath(roundedRect: box, cornerWidth: 186, cornerHeight: 186, transform: nil)
 
@@ -28,11 +28,11 @@ ctx.restoreGState()
 ctx.saveGState()
 ctx.addPath(squircle); ctx.clip()
 
-// Dunkler Hintergrund: Aubergine → fast schwarz
+// Dark background: aubergine to almost black
 ctx.drawLinearGradient(gradient([c(0.30, 0.04, 0.20), c(0.10, 0.02, 0.09), c(0.03, 0.01, 0.03)], [0, 0.55, 1]),
                        start: CGPoint(x: 100, y: 924), end: CGPoint(x: 924, y: 100), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 
-// Glühendes Orange-Rot-Band (wie im MacBook-Pro-Wallpaper)
+// Glowing orange-red ribbon
 let band = CGMutablePath()
 band.move(to: CGPoint(x: 470, y: 80))
 band.addCurve(to: CGPoint(x: 950, y: 860), control1: CGPoint(x: 700, y: 260), control2: CGPoint(x: 860, y: 560))
@@ -45,7 +45,7 @@ ctx.drawLinearGradient(gradient([c(1.0, 0.78, 0.35), c(1.0, 0.42, 0.10), c(0.75,
                        start: CGPoint(x: 940, y: 600), end: CGPoint(x: 600, y: 300), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 ctx.restoreGState()
 
-// Helles „Blatt“ unten links
+// Light sheet at the bottom left
 let sheet = CGMutablePath()
 sheet.move(to: CGPoint(x: 80, y: 80))
 sheet.addLine(to: CGPoint(x: 80, y: 360))
@@ -56,14 +56,14 @@ ctx.addPath(sheet); ctx.clip()
 ctx.drawLinearGradient(gradient([c(0.97, 0.96, 0.96), c(0.80, 0.79, 0.80)], [0, 1]),
                        start: CGPoint(x: 200, y: 380), end: CGPoint(x: 500, y: 80), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 ctx.restoreGState()
-// Rot glühende Kante am Blatt
+// Glowing red edge along the sheet
 let edge = CGMutablePath()
 edge.move(to: CGPoint(x: 80, y: 360))
 edge.addCurve(to: CGPoint(x: 700, y: 80), control1: CGPoint(x: 330, y: 470), control2: CGPoint(x: 560, y: 360))
 ctx.addPath(edge)
 ctx.setStrokeColor(c(1.0, 0.35, 0.15, 0.9)); ctx.setLineWidth(6); ctx.strokePath()
 
-// Die Notch – gleiche Form wie in der App
+// The notch, same shape as in the app
 let k: CGFloat = 1.5, f: CGFloat = 0.19
 let H: CGFloat = 92, body: CGFloat = 330, te: CGFloat = 13 * k, be: CGFloat = 26 * k
 let W = body + 2 * te
@@ -86,13 +86,13 @@ corner(pt(W - te, H), CGVector(dx: 0, dy: 1), CGVector(dx: 1, dy: 0), te)
 p.addLine(to: pt(W, H + 20)); p.closeSubpath()
 ctx.addPath(p); ctx.setFillColor(c(0, 0, 0)); ctx.fillPath()
 
-// Kamera-Punkt
+// Camera dot
 ctx.setFillColor(c(0.10, 0.11, 0.16))
 ctx.fillEllipse(in: CGRect(x: 512 - 11, y: oy + H / 2 - 4, width: 22, height: 22))
 
 ctx.restoreGState()
 
-// Feiner Rand
+// Fine outline
 ctx.addPath(squircle); ctx.setStrokeColor(c(1, 1, 1, 0.10)); ctx.setLineWidth(2); ctx.strokePath()
 
 NSGraphicsContext.restoreGraphicsState()

@@ -1,6 +1,6 @@
 import AppKit
 
-/// Mac-Modelle, auf die Notch Island abgestimmt ist. Neue Modelle kommen mit den Updates dazu.
+/// The Mac models Notch Island has been fine-tuned for. New models arrive with updates.
 struct MacModel {
     let identifiers: [String]
     let name: String
@@ -9,11 +9,11 @@ struct MacModel {
 
 enum MacModels {
     static let supported: [MacModel] = [
-        MacModel(identifiers: ["MacBookPro14,1", "MacBookPro14,2"], name: "MacBook Pro 13 Zoll (2017)", since: "1.0"),
-        MacModel(identifiers: ["MacBookPro14,3"], name: "MacBook Pro 15 Zoll (2017)", since: "1.0"),
+        MacModel(identifiers: ["MacBookPro14,1", "MacBookPro14,2"], name: "MacBook Pro 13-inch (2017)", since: "1.0"),
+        MacModel(identifiers: ["MacBookPro14,3"], name: "MacBook Pro 15-inch (2017)", since: "1.0"),
     ]
 
-    /// z. B. „MacBookPro14,1“
+    /// For example "MacBookPro14,1".
     static let identifier: String = {
         var size = 0
         sysctlbyname("hw.model", nil, &size, nil, 0)
@@ -32,7 +32,7 @@ enum MacModels {
     }
 }
 
-/// Maße der echten Notch des 14-Zoll-MacBook-Pro (185 × 32 pt bei 1512 pt auf 302 mm Displaybreite).
+/// The real notch of the 14-inch MacBook Pro (185 × 32 pt at 1512 pt across a 302 mm wide display).
 enum RealNotch {
     static let widthMM: CGFloat = 37.0
     static let heightMM: CGFloat = 6.4

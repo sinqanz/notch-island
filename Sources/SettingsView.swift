@@ -13,17 +13,17 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Insel anzeigen", isOn: $settings.isVisible)
-                Picker("Bildschirm", selection: $settings.screenName) {
-                    Text("Automatisch (MacBook-Display)").tag("")
+                Toggle("Show Island", isOn: $settings.isVisible)
+                Picker("Display", selection: $settings.screenName) {
+                    Text("Automatic (Built-in Display)").tag("")
                     ForEach(NSScreen.screens.map(\.localizedName), id: \.self) { name in
                         Text(name).tag(name)
                     }
                 }
             }
 
-            Section("Dein Mac") {
-                LabeledContent("Modell", value: MacModels.current?.name ?? MacModels.identifier)
+            Section("Your Mac") {
+                LabeledContent("Model", value: MacModels.current?.name ?? MacModels.identifier)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: modelStatus.icon).foregroundStyle(modelStatus.color)
                     Text(modelStatus.text).foregroundStyle(.secondary)
@@ -31,7 +31,7 @@ struct SettingsView: View {
                 .font(.callout)
             }
 
-            Section("Vorlagen") {
+            Section("Presets") {
                 HStack(spacing: 8) {
                     ForEach(IslandPreset.allCases) { preset in
                         Button(preset.title) { settings.apply(preset) }
@@ -40,21 +40,21 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Größe") {
-                SliderRow(title: "Breite", value: $settings.width,
+            Section("Size") {
+                SliderRow(title: "Width", value: $settings.width,
                           range: 20...Double(screenSize.width))
-                SliderRow(title: "Höhe (oben → unten)", value: $settings.height,
+                SliderRow(title: "Height (top to bottom)", value: $settings.height,
                           range: 8...Double(screenSize.height))
             }
 
-            Section("Ecken") {
-                SliderRow(title: "Rundung unten", value: $settings.bottomRadius, range: 0...160)
-                SliderRow(title: "Übergang oben (Schultern)", value: $settings.topRadius, range: 0...40)
+            Section("Corners") {
+                SliderRow(title: "Bottom Corner Radius", value: $settings.bottomRadius, range: 0...160)
+                SliderRow(title: "Shoulders", value: $settings.topRadius, range: 0...40)
             }
 
             Section {
-                Toggle("Federnde Animation", isOn: $settings.springAnimation)
-                Toggle("Beim Anmelden automatisch starten", isOn: Binding(
+                Toggle("Spring Animation", isOn: $settings.springAnimation)
+                Toggle("Open at Login", isOn: Binding(
                     get: { loginEnabled },
                     set: { setLaunchAtLogin($0) }
                 ))
@@ -62,7 +62,7 @@ struct SettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Die Insel ist reine Deko und lässt alle Klicks durch. Die Einstellungen öffnest du jederzeit über das Notch-Symbol in der Menüleiste.")
+                Text("The island is purely decorative and lets every click through. You can open these settings any time from the notch icon in the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -74,12 +74,12 @@ struct SettingsView: View {
 
     private var modelStatus: (icon: String, color: Color, text: String) {
         if let model = MacModels.current {
-            return ("checkmark.seal.fill", .green, "Abgestimmt seit Version \(model.since). Die Insel hat die Größe einer echten Notch.")
+            return ("checkmark.seal.fill", .green, "Fine-tuned since version \(model.since). The island is the size of a real notch.")
         }
         if MacModels.hasRealNotch {
-            return ("checkmark.circle.fill", .green, "Echte Notch erkannt – die Insel übernimmt ihre Größe.")
+            return ("checkmark.circle.fill", .green, "Real notch found. The island takes on its exact size.")
         }
-        return ("clock", .orange, "Noch nicht offiziell abgestimmt, funktioniert aber trotzdem. Neue Modelle kommen regelmäßig dazu.")
+        return ("clock", .orange, "Not fine-tuned for this Mac yet, but it works all the same. New models arrive regularly.")
     }
 
     private func setLaunchAtLogin(_ on: Bool) {
@@ -87,7 +87,7 @@ struct SettingsView: View {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             loginError = nil
         } catch {
-            loginError = "Konnte Autostart nicht ändern: \(error.localizedDescription). Lege die App zuerst in den Programme-Ordner."
+            loginError = "Couldn't change Open at Login: \(error.localizedDescription). Move Notch Island to your Applications folder first."
         }
         loginEnabled = SMAppService.mainApp.status == .enabled
     }

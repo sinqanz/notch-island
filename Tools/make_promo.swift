@@ -1,20 +1,19 @@
 // Draws the README images: banner, hero (light + dark) and the social preview.
 //
-//   swift Tools/make_promo.swift <out-dir> <icon-1024.png> <settings-light.png> <settings-dark.png> "<new Mac>" "<month>"
+//   swift Tools/make_promo.swift <out-dir> <icon-1024.png>
 //
-// For a monthly update, change the last two arguments, e.g. "MacBook Pro 2018" "January".
+// The hero shows a 13-inch MacBook Pro (2017) in its real proportions, with the island
+// drawn true to scale on a 1680 × 1050 pt display.
 import AppKit
+import CoreImage
 
 let args = CommandLine.arguments
-guard args.count >= 5 else {
-    print("usage: make_promo.swift <out-dir> <icon.png> <settings-light.png> <settings-dark.png> [new Mac] [month]")
+guard args.count >= 3 else {
+    print("usage: make_promo.swift <out-dir> <icon-1024.png>")
     exit(1)
 }
 let outDir = URL(fileURLWithPath: args[1])
 let icon = NSImage(contentsOfFile: args[2])!
-let shots = ["light": NSImage(contentsOfFile: args[3])!, "dark": NSImage(contentsOfFile: args[4])!]
-let newMac = args.count > 5 ? args[5] : "MacBook Pro 2017"
-let month = args.count > 6 ? args[6] : "December"
 
 // MARK: - Helpers
 
@@ -62,6 +61,38 @@ func gradient(_ colors: [NSColor], _ locs: [CGFloat]) -> CGGradient {
 }
 let extend: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
 
+func vertical(_ ctx: CGContext, _ colors: [NSColor], _ locs: [CGFloat], top: CGFloat, bottom: CGFloat) {
+    ctx.drawLinearGradient(gradient(colors, locs), start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: bottom), options: extend)
+}
+
+/// A rounded rectangle with separate radii for the top and bottom corners (y-up).
+func roundedRect(_ r: CGRect, top: CGFloat, bottom: CGFloat) -> CGPath {
+    let p = CGMutablePath()
+    p.move(to: CGPoint(x: r.minX, y: r.minY + bottom))
+    p.addLine(to: CGPoint(x: r.minX, y: r.maxY - top))
+    p.addArc(tangent1End: CGPoint(x: r.minX, y: r.maxY), tangent2End: CGPoint(x: r.minX + top, y: r.maxY), radius: top)
+    p.addLine(to: CGPoint(x: r.maxX - top, y: r.maxY))
+    p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.maxY), tangent2End: CGPoint(x: r.maxX, y: r.maxY - top), radius: top)
+    p.addLine(to: CGPoint(x: r.maxX, y: r.minY + bottom))
+    p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.minY), tangent2End: CGPoint(x: r.maxX - bottom, y: r.minY), radius: bottom)
+    p.addLine(to: CGPoint(x: r.minX + bottom, y: r.minY))
+    p.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY), tangent2End: CGPoint(x: r.minX, y: r.minY + bottom), radius: bottom)
+    p.closeSubpath()
+    return p
+}
+
+/// Draws only the soft shadow of `path`, not the path itself.
+func softShadow(_ ctx: CGContext, _ path: CGPath, blur: CGFloat, color: NSColor) {
+    ctx.saveGState()
+    let shift: CGFloat = 20000
+    ctx.setShadow(offset: CGSize(width: 0, height: -shift), blur: blur, color: color.cgColor)
+    ctx.translateBy(x: 0, y: shift)
+    ctx.addPath(path)
+    ctx.setFillColor(NSColor.black.cgColor)
+    ctx.fillPath()
+    ctx.restoreGState()
+}
+
 /// Same geometry as the app (Sources/IslandShape.swift): flat top, concave shoulders, smooth bottom corners.
 func notchPath(body: CGFloat, height H: CGFloat, bottom: CGFloat, top: CGFloat, topCenter: CGPoint) -> CGPath {
     let k: CGFloat = 1.5, f: CGFloat = 0.19
@@ -85,93 +116,108 @@ func notchPath(body: CGFloat, height H: CGFloat, bottom: CGFloat, top: CGFloat, 
     return p
 }
 
-/// Wallpaper in the style of the app icon: aubergine, a glowing orange ribbon and a light sheet.
-func drawWallpaper(_ ctx: CGContext, in r: CGRect) {
-    ctx.saveGState()
-    ctx.clip(to: r)
-    ctx.drawLinearGradient(gradient([rgb(0x4D0A33), rgb(0x1A0412), rgb(0x080206)], [0, 0.55, 1]),
-                           start: CGPoint(x: r.minX, y: r.maxY), end: CGPoint(x: r.maxX, y: r.minY), options: extend)
-    func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * r.width, y: r.minY + y * r.height) }
+// MARK: - Wallpaper
 
-    let band = CGMutablePath()
-    band.move(to: P(0.42, -0.02))
-    band.addCurve(to: P(1.02, 0.98), control1: P(0.66, 0.22), control2: P(0.86, 0.58))
-    band.addLine(to: P(1.02, 0.62))
-    band.addCurve(to: P(0.66, -0.02), control1: P(0.94, 0.38), control2: P(0.82, 0.14))
-    band.closeSubpath()
-    ctx.saveGState(); ctx.addPath(band); ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(0xFFD27A), rgb(0xFF6A1A), rgb(0xC0141A), rgb(0x3A0414)], [0, 0.25, 0.65, 1]),
-                           start: P(1.0, 0.75), end: P(0.6, 0.3), options: extend)
-    ctx.restoreGState()
+/// A bright, soft wallpaper: warm at the top so the black island stands out, flowing waves below.
+func makeWallpaper(width: Int, height: Int) -> CGImage {
+    let rep = render(width, height) { ctx, W, H in
+        vertical(ctx, [rgb(0xFFE2B8), rgb(0xFFB27A), rgb(0xFF7A62), rgb(0xD9467E), rgb(0x6B2A8E)],
+                 [0, 0.22, 0.48, 0.72, 1], top: H, bottom: 0)
+        ctx.drawRadialGradient(gradient([rgb(0xFFFFFF, 0.55), rgb(0xFFFFFF, 0)], [0, 1]),
+                               startCenter: CGPoint(x: W / 2, y: H), startRadius: 0,
+                               endCenter: CGPoint(x: W / 2, y: H), endRadius: W * 0.55, options: [])
 
-    let sheet = CGMutablePath()
-    sheet.move(to: P(-0.02, -0.02)); sheet.addLine(to: P(-0.02, 0.36))
-    sheet.addCurve(to: P(0.70, -0.02), control1: P(0.28, 0.52), control2: P(0.55, 0.36))
-    sheet.closeSubpath()
-    ctx.saveGState(); ctx.addPath(sheet); ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(0xF7F5F5), rgb(0xC9C7C9)], [0, 1]),
-                           start: P(0.2, 0.4), end: P(0.5, 0.0), options: extend)
-    ctx.restoreGState()
-    let edge = CGMutablePath()
-    edge.move(to: P(-0.02, 0.36))
-    edge.addCurve(to: P(0.70, -0.02), control1: P(0.28, 0.52), control2: P(0.55, 0.36))
-    ctx.addPath(edge); ctx.setStrokeColor(rgb(0xFF5A26, 0.9).cgColor); ctx.setLineWidth(3); ctx.strokePath()
-    ctx.restoreGState()
+        func y(_ fromTop: CGFloat) -> CGFloat { H * (1 - fromTop) }
+        func wave(_ l: CGFloat, _ c1: CGPoint, _ c2: CGPoint, _ r: CGFloat) -> CGMutablePath {
+            let p = CGMutablePath()
+            p.move(to: CGPoint(x: -10, y: y(l)))
+            p.addCurve(to: CGPoint(x: W + 10, y: y(r)),
+                       control1: CGPoint(x: W * c1.x, y: y(c1.y)), control2: CGPoint(x: W * c2.x, y: y(c2.y)))
+            return p
+        }
+        func fill(_ edge: CGMutablePath, _ colors: [NSColor], from: CGFloat) {
+            let p = edge.mutableCopy()!
+            p.addLine(to: CGPoint(x: W + 10, y: -10)); p.addLine(to: CGPoint(x: -10, y: -10)); p.closeSubpath()
+            ctx.saveGState(); ctx.addPath(p); ctx.clip()
+            vertical(ctx, colors, [0, 1], top: y(from), bottom: 0)
+            ctx.restoreGState()
+        }
+
+        let a = wave(0.60, CGPoint(x: 0.30, y: 0.40), CGPoint(x: 0.62, y: 0.74), 0.40)
+        fill(a, [rgb(0xFFFFFF, 0.32), rgb(0xFFFFFF, 0)], from: 0.40)
+        ctx.addPath(a); ctx.setStrokeColor(rgb(0xFFFFFF, 0.55).cgColor); ctx.setLineWidth(2); ctx.strokePath()
+
+        let b = wave(0.76, CGPoint(x: 0.36, y: 0.62), CGPoint(x: 0.66, y: 0.88), 0.62)
+        fill(b, [rgb(0xA0398F, 0.55), rgb(0x4A1D78, 0.9)], from: 0.62)
+
+        let c = wave(0.91, CGPoint(x: 0.42, y: 0.80), CGPoint(x: 0.72, y: 0.99), 0.83)
+        fill(c, [rgb(0x3D1768, 0.9), rgb(0x1C0A33)], from: 0.80)
+    }
+    let ci = CIImage(cgImage: rep.cgImage!)
+    let soft = ci.clampedToExtent().applyingGaussianBlur(sigma: 1.6).cropped(to: ci.extent)
+    return CIContext().createCGImage(soft, from: ci.extent)!
 }
 
-/// A laptop seen from the front, with the island at the top of its screen.
-/// Everything on the screen is drawn true to scale for a 1680 × 1050 pt display (MacBook Pro 13", 2017).
-func drawLaptop(_ ctx: CGContext, lid: CGRect, window: NSImage? = nil) {
-    // Floor shadow
-    ctx.saveGState()
-    ctx.setShadow(offset: .zero, blur: 60, color: NSColor.black.withAlphaComponent(0.35).cgColor)
-    ctx.setFillColor(NSColor.black.withAlphaComponent(0.5).cgColor)
-    ctx.fillEllipse(in: CGRect(x: lid.minX + 40, y: lid.minY - 40, width: lid.width - 80, height: 24))
+// MARK: - MacBook Pro 13-inch (2017), front view
+
+struct Finish {
+    let rim: [NSColor], deck: NSColor, front: [NSColor], notch: [NSColor]
+}
+let silver = Finish(rim: [rgb(0xEDEDF0), rgb(0xB9B9BF)], deck: rgb(0xF4F4F6),
+                    front: [rgb(0xDCDCE0), rgb(0xA9A9AF), rgb(0x8A8A90)], notch: [rgb(0xB4B4BA), rgb(0xD0D0D5)])
+let spaceGray = Finish(rim: [rgb(0x9A9AA0), rgb(0x5E5E64)], deck: rgb(0xA8A8AE),
+                       front: [rgb(0x86868C), rgb(0x5F5F65), rgb(0x47474C)], notch: [rgb(0x55555B), rgb(0x707076)])
+
+func drawMacBook(_ ctx: CGContext, lidTopCenter: CGPoint, lidWidth: CGFloat, finish: Finish,
+                 wallpaper: CGImage, shadow: NSColor) {
+    let mm = lidWidth / 304.1                       // the real lid is 304.1 × 212.4 mm
+    let lid = CGRect(x: lidTopCenter.x - lidWidth / 2, y: lidTopCenter.y - 212.4 * mm, width: lidWidth, height: 212.4 * mm)
+
+    // Base and hinge geometry
+    let hingeH = 2.4 * mm
+    let baseW = lidWidth * 1.085, baseH = 8.2 * mm
+    let base = CGRect(x: lid.midX - baseW / 2, y: lid.minY - hingeH - baseH, width: baseW, height: baseH)
+
+    // Shadow on the table
+    softShadow(ctx, CGPath(ellipseIn: CGRect(x: base.minX + 30, y: base.minY - 14, width: base.width - 60, height: 26), transform: nil),
+               blur: 46, color: shadow)
+
+    // Lid: aluminium edge, then the black glass
+    let outer = roundedRect(lid, top: 7.5 * mm, bottom: 1.5 * mm)
+    ctx.saveGState(); ctx.addPath(outer); ctx.clip()
+    vertical(ctx, finish.rim, [0, 1], top: lid.maxY, bottom: lid.minY)
+    ctx.restoreGState()
+    let glass = lid.insetBy(dx: 0.9 * mm, dy: 0.9 * mm)
+    let glassPath = roundedRect(glass, top: 6.6 * mm, bottom: 0.8 * mm)
+    ctx.saveGState(); ctx.addPath(glassPath); ctx.clip()
+    vertical(ctx, [rgb(0x18181B), rgb(0x0A0A0C), rgb(0x060607)], [0, 0.5, 1], top: glass.maxY, bottom: glass.minY)
     ctx.restoreGState()
 
-    // Lid: aluminium rim + black glass
-    let outer = CGPath(roundedRect: lid, cornerWidth: 30, cornerHeight: 30, transform: nil)
-    ctx.addPath(outer); ctx.setFillColor(rgb(0xA6A6AC).cgColor); ctx.fillPath()
-    let glass = lid.insetBy(dx: 3, dy: 3)
-    ctx.addPath(CGPath(roundedRect: glass, cornerWidth: 27, cornerHeight: 27, transform: nil))
-    ctx.setFillColor(rgb(0x0B0B0D).cgColor); ctx.fillPath()
-
-    let screen = CGRect(x: glass.minX + 22, y: glass.minY + 42, width: glass.width - 44, height: glass.height - 64)
-    drawWallpaper(ctx, in: screen)
+    // Display: 286.1 × 178.8 mm, 9 mm from the sides, 10 mm from the top
+    let screen = CGRect(x: lid.minX + 9 * mm, y: lid.maxY - 10 * mm - 178.8 * mm, width: 286.1 * mm, height: 178.8 * mm)
+    ctx.draw(wallpaper, in: screen)
     let ui = screen.width / 1680
 
     // Menu bar
     let mbH = 24 * ui
     let mb = CGRect(x: screen.minX, y: screen.maxY - mbH, width: screen.width, height: mbH)
-    // The settings window, open on the desktop (screenshot has ~56 pt shadow left/right, ~37 pt on top)
-    if let window {
-        let s = ui
-        let w = window.size.width * s, h = window.size.height * s
-        let r = CGRect(x: screen.maxX - 48 * s - w + 56 * s, y: screen.maxY - mbH - 18 * s + 37 * s - h, width: w, height: h)
-        ctx.saveGState(); ctx.clip(to: screen)
-        window.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1)
-        ctx.restoreGState()
-    }
-
-    ctx.setFillColor(NSColor.white.withAlphaComponent(0.16).cgColor); ctx.fill(mb)
-    var x = mb.minX + 16 * ui
-    let baseY = mb.midY - 8 * ui
+    ctx.setFillColor(NSColor.white.withAlphaComponent(0.38).cgColor); ctx.fill(mb)
+    let ink = NSColor.black.withAlphaComponent(0.82)
+    var x = mb.minX + 18 * ui
+    let textY = mb.midY - 8.2 * ui
     for (i, item) in ["Notch Island", "File", "Edit", "View", "Window", "Help"].enumerated() {
-        let a = text(item, 14 * ui, i == 0 ? .bold : .medium, NSColor.white.withAlphaComponent(0.92))
-        a.draw(at: CGPoint(x: x, y: baseY))
-        x += a.size().width + 18 * ui
+        let a = text(item, 13.5 * ui, i == 0 ? .bold : .regular, ink)
+        a.draw(at: CGPoint(x: x, y: textY))
+        x += a.size().width + 19 * ui
     }
-    let clock = text("Fri 11 Dec  18:58", 14 * ui, .medium, NSColor.white.withAlphaComponent(0.92))
-    let cx = mb.maxX - 16 * ui - clock.size().width
-    clock.draw(at: CGPoint(x: cx, y: baseY))
-    // Battery
-    let bat = CGRect(x: cx - 46 * ui, y: mb.midY - 5.5 * ui, width: 24 * ui, height: 11 * ui)
-    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.9).cgColor); ctx.setLineWidth(1.4 * ui)
+    let clock = text("Fri 11 Dec  18:58", 13.5 * ui, .regular, ink)
+    let cx = mb.maxX - 18 * ui - clock.size().width
+    clock.draw(at: CGPoint(x: cx, y: textY))
+    ctx.setStrokeColor(ink.cgColor); ctx.setFillColor(ink.cgColor); ctx.setLineWidth(1.3 * ui)
+    let bat = CGRect(x: cx - 44 * ui, y: mb.midY - 5.5 * ui, width: 24 * ui, height: 11 * ui)
     ctx.addPath(CGPath(roundedRect: bat, cornerWidth: 3 * ui, cornerHeight: 3 * ui, transform: nil)); ctx.strokePath()
-    ctx.setFillColor(NSColor.white.withAlphaComponent(0.9).cgColor)
-    ctx.fill(bat.insetBy(dx: 2.5 * ui, dy: 2.5 * ui).divided(atDistance: 14 * ui, from: .minXEdge).slice)
+    ctx.fill(bat.insetBy(dx: 2.4 * ui, dy: 2.4 * ui).divided(atDistance: 14 * ui, from: .minXEdge).slice)
     ctx.fill(CGRect(x: bat.maxX + 1 * ui, y: bat.midY - 2 * ui, width: 2 * ui, height: 4 * ui))
-    // Notch Island menu bar icon
     let ic = CGRect(x: bat.minX - 36 * ui, y: mb.midY - 7 * ui, width: 20 * ui, height: 14 * ui)
     ctx.addPath(CGPath(roundedRect: ic.insetBy(dx: 1.5 * ui, dy: 1.5 * ui), cornerWidth: 2.5 * ui, cornerHeight: 2.5 * ui, transform: nil))
     ctx.strokePath()
@@ -179,79 +225,107 @@ func drawLaptop(_ ctx: CGContext, lid: CGRect, window: NSImage? = nil) {
                           topCenter: CGPoint(x: ic.midX, y: ic.maxY - 1.5 * ui)))
     ctx.fillPath()
 
-    // The island
+    // The island, true to scale (217 × 38 pt)
     ctx.addPath(notchPath(body: 217 * ui, height: 38 * ui, bottom: 11 * ui, top: 6 * ui,
                           topCenter: CGPoint(x: screen.midX, y: screen.maxY + 0.5)))
     ctx.setFillColor(NSColor.black.cgColor); ctx.fillPath()
 
-    // Base with the thumb cut-out
-    let base = CGRect(x: lid.minX - 60, y: lid.minY - 26, width: lid.width + 120, height: 26)
-    let basePath = CGMutablePath()
-    basePath.move(to: CGPoint(x: base.minX, y: base.maxY))
-    basePath.addLine(to: CGPoint(x: base.maxX, y: base.maxY))
-    basePath.addCurve(to: CGPoint(x: base.maxX - 40, y: base.minY),
-                      control1: CGPoint(x: base.maxX, y: base.minY + 6), control2: CGPoint(x: base.maxX - 10, y: base.minY))
-    basePath.addLine(to: CGPoint(x: base.minX + 40, y: base.minY))
-    basePath.addCurve(to: CGPoint(x: base.minX, y: base.maxY),
-                      control1: CGPoint(x: base.minX + 10, y: base.minY), control2: CGPoint(x: base.minX, y: base.minY + 6))
-    basePath.closeSubpath()
-    ctx.saveGState(); ctx.addPath(basePath); ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(0xF0F0F3), rgb(0xC4C4CA), rgb(0x8E8E95)], [0, 0.45, 1]),
-                           start: CGPoint(x: 0, y: base.maxY), end: CGPoint(x: 0, y: base.minY), options: extend)
-    let thumb = CGRect(x: base.midX - 90, y: base.maxY - 9, width: 180, height: 14)
-    ctx.addPath(CGPath(roundedRect: thumb, cornerWidth: 7, cornerHeight: 7, transform: nil))
-    ctx.setFillColor(rgb(0x9C9CA3).cgColor); ctx.fillPath()
+    // A faint reflection across the glass
+    ctx.saveGState(); ctx.addPath(glassPath); ctx.clip()
+    let sheen = CGMutablePath()
+    sheen.move(to: CGPoint(x: glass.minX, y: glass.maxY))
+    sheen.addLine(to: CGPoint(x: glass.minX + glass.width * 0.42, y: glass.maxY))
+    sheen.addLine(to: CGPoint(x: glass.minX + glass.width * 0.12, y: glass.minY))
+    sheen.addLine(to: CGPoint(x: glass.minX, y: glass.minY))
+    sheen.closeSubpath()
+    ctx.addPath(sheen); ctx.clip()
+    ctx.drawLinearGradient(gradient([rgb(0xFFFFFF, 0.07), rgb(0xFFFFFF, 0)], [0, 1]),
+                           start: CGPoint(x: glass.minX, y: glass.maxY), end: CGPoint(x: glass.minX + glass.width * 0.3, y: glass.minY),
+                           options: [])
     ctx.restoreGState()
-    ctx.setFillColor(rgb(0x3A3A3F).cgColor)
-    ctx.fill(CGRect(x: lid.minX + 20, y: base.maxY - 2, width: lid.width - 40, height: 2))
+
+    // Camera in the top bezel
+    let cam = CGPoint(x: lid.midX, y: lid.maxY - 5 * mm)
+    ctx.setFillColor(rgb(0x1A1C22).cgColor)
+    ctx.fillEllipse(in: CGRect(x: cam.x - 1.2 * mm, y: cam.y - 1.2 * mm, width: 2.4 * mm, height: 2.4 * mm))
+    ctx.setFillColor(rgb(0x2C3444).cgColor)
+    ctx.fillEllipse(in: CGRect(x: cam.x - 0.5 * mm, y: cam.y - 0.5 * mm, width: 1.0 * mm, height: 1.0 * mm))
+
+    // Hinge
+    let hinge = CGRect(x: lid.minX + 3 * mm, y: lid.minY - hingeH, width: lid.width - 6 * mm, height: hingeH)
+    ctx.saveGState(); ctx.clip(to: hinge)
+    vertical(ctx, [rgb(0x2A2A2E), rgb(0x0E0E10)], [0, 1], top: hinge.maxY, bottom: hinge.minY)
+    ctx.restoreGState()
+
+    // Base: thin deck edge on top, then the front face with rounded ends
+    let r = baseH * 0.62
+    let bp = CGMutablePath()
+    bp.move(to: CGPoint(x: base.minX, y: base.maxY))
+    bp.addLine(to: CGPoint(x: base.maxX, y: base.maxY))
+    bp.addCurve(to: CGPoint(x: base.maxX - r * 1.6, y: base.minY),
+                control1: CGPoint(x: base.maxX, y: base.minY + r * 0.35), control2: CGPoint(x: base.maxX - r * 0.4, y: base.minY))
+    bp.addLine(to: CGPoint(x: base.minX + r * 1.6, y: base.minY))
+    bp.addCurve(to: CGPoint(x: base.minX, y: base.maxY),
+                control1: CGPoint(x: base.minX + r * 0.4, y: base.minY), control2: CGPoint(x: base.minX, y: base.minY + r * 0.35))
+    bp.closeSubpath()
+    ctx.saveGState(); ctx.addPath(bp); ctx.clip()
+    vertical(ctx, finish.front, [0, 0.55, 1], top: base.maxY, bottom: base.minY)
+    ctx.setFillColor(finish.deck.cgColor)
+    ctx.fill(CGRect(x: base.minX, y: base.maxY - 1.1 * mm, width: base.width, height: 1.1 * mm))
+    // Thumb scoop in the middle of the front edge
+    let scoopW = 38 * mm, scoopH = 3.6 * mm
+    let scoop = CGMutablePath()
+    scoop.move(to: CGPoint(x: base.midX - scoopW / 2, y: base.maxY))
+    scoop.addCurve(to: CGPoint(x: base.midX, y: base.maxY - scoopH),
+                   control1: CGPoint(x: base.midX - scoopW * 0.38, y: base.maxY), control2: CGPoint(x: base.midX - scoopW * 0.3, y: base.maxY - scoopH))
+    scoop.addCurve(to: CGPoint(x: base.midX + scoopW / 2, y: base.maxY),
+                   control1: CGPoint(x: base.midX + scoopW * 0.3, y: base.maxY - scoopH), control2: CGPoint(x: base.midX + scoopW * 0.38, y: base.maxY))
+    scoop.closeSubpath()
+    ctx.addPath(scoop); ctx.clip()
+    vertical(ctx, finish.notch, [0, 1], top: base.maxY, bottom: base.maxY - scoopH)
+    ctx.restoreGState()
+
+    // Rubber feet
+    ctx.setFillColor(rgb(0x2E2E33).cgColor)
+    for fx in [base.minX + 24 * mm, base.maxX - 24 * mm] {
+        ctx.fill(CGRect(x: fx - 4.5 * mm, y: base.minY - 0.6 * mm, width: 9 * mm, height: 0.6 * mm))
+    }
 }
 
 func drawIcon(_ ctx: CGContext, in r: CGRect) {
     icon.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1)
 }
 
-// MARK: - Palette
+// MARK: - Hero (1840 × 1240)
 
 struct Theme {
     let name: String
     let bgTop: NSColor, bgBottom: NSColor, glow: NSColor
     let title: NSColor, subtitle: NSColor
-    let pillFill: NSColor, pillText: NSColor
+    let finish: Finish, shadow: NSColor
 }
 let themes = [
-    Theme(name: "light", bgTop: rgb(0xFCF7F4), bgBottom: rgb(0xF2E4EA), glow: rgb(0xFFD9C2, 0.9),
-          title: rgb(0x2A0B20), subtitle: rgb(0x6E5866),
-          pillFill: rgb(0xFF6A2B, 0.14), pillText: rgb(0xB43A0E)),
-    Theme(name: "dark", bgTop: rgb(0x22091B), bgBottom: rgb(0x0A0408), glow: rgb(0x5A1238, 0.9),
-          title: rgb(0xF7EEF1), subtitle: rgb(0xBFA9B6),
-          pillFill: rgb(0xFF6A2B, 0.20), pillText: rgb(0xFFA06E)),
+    Theme(name: "light", bgTop: rgb(0xFFFFFF), bgBottom: rgb(0xECECEF), glow: rgb(0xFFD7BD, 0.55),
+          title: rgb(0x1D1D1F), subtitle: rgb(0x6E6E73), finish: silver, shadow: rgb(0x000000, 0.38)),
+    Theme(name: "dark", bgTop: rgb(0x17141A), bgBottom: rgb(0x050506), glow: rgb(0x6B2A8E, 0.35),
+          title: rgb(0xF5F5F7), subtitle: rgb(0xA1A1A6), finish: spaceGray, shadow: rgb(0x000000, 0.9)),
 ]
 
-// MARK: - Hero (1840 × 1460)
+let wallpaper = makeWallpaper(width: 1063, height: 664)   // display size at a 1200 px lid
 
 for t in themes {
-    let rep = render(1840, 1460) { ctx, W, H in
-        ctx.drawLinearGradient(gradient([t.bgTop, t.bgBottom], [0, 1]),
-                               start: CGPoint(x: 0, y: H), end: CGPoint(x: 0, y: 0), options: [])
+    let rep = render(1840, 1240) { ctx, W, H in
+        vertical(ctx, [t.bgTop, t.bgBottom], [0, 1], top: H, bottom: 0)
         ctx.drawRadialGradient(gradient([t.glow, t.glow.withAlphaComponent(0)], [0, 1]),
-                               startCenter: CGPoint(x: W / 2, y: H - 60), startRadius: 0,
-                               endCenter: CGPoint(x: W / 2, y: H - 60), endRadius: 900, options: [])
+                               startCenter: CGPoint(x: W / 2, y: H * 0.42), startRadius: 0,
+                               endCenter: CGPoint(x: W / 2, y: H * 0.42), endRadius: 820, options: [])
 
-        // "New" pill
-        let pill = text("NEW IN \(month.uppercased())  ·  \(newMac)", 24, .semibold, t.pillText, kern: 1.2)
-        let ps = pill.size()
-        let pr = CGRect(x: W / 2 - ps.width / 2 - 24, y: H - 72 - 50, width: ps.width + 48, height: 50)
-        ctx.addPath(CGPath(roundedRect: pr, cornerWidth: 25, cornerHeight: 25, transform: nil))
-        ctx.setFillColor(t.pillFill.cgColor); ctx.fillPath()
-        pill.draw(at: CGPoint(x: pr.midX - ps.width / 2, y: pr.midY - ps.height / 2))
+        drawCentered(text("The notch, on every Mac.", 88, .bold, t.title, kern: -1.5), cx: W / 2, top: 92, height: H)
+        drawCentered(text("A MacBook Pro-style notch for Macs that don’t have one. Free and open source.", 33, .regular, t.subtitle),
+                     cx: W / 2, top: 208, height: H)
 
-        drawCentered(text("The notch, on every Mac.", 92, .bold, t.title, kern: -2), cx: W / 2, top: 140, height: H)
-        drawCentered(text("A Dynamic Island-style notch for Macs that don’t have one. Free and open source.", 34, .regular, t.subtitle),
-                     cx: W / 2, top: 262, height: H)
-
-        let lidW: CGFloat = 1600, lidH: CGFloat = 1010
-        let lid = CGRect(x: W / 2 - lidW / 2, y: H - 350 - lidH, width: lidW, height: lidH)
-        drawLaptop(ctx, lid: lid, window: shots[t.name]!)
+        drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 312), lidWidth: 1200, finish: t.finish,
+                    wallpaper: wallpaper, shadow: t.shadow)
     }
     save(rep, "hero-\(t.name).png")
 }
@@ -290,7 +364,7 @@ let social = render(1280, 640) { ctx, W, H in
     word.draw(at: CGPoint(x: x0 + iconSize - 16, y: 330 + (iconSize - ws.height) / 2 + 4))
 
     drawCentered(text("The notch, on every Mac.", 52, .semibold, rgb(0xEBDDE3)), cx: W / 2, top: 345, height: H)
-    drawCentered(text("Free and open source  ·  macOS 13+  ·  New: \(newMac)", 32, .medium, rgb(0xFF9A63)),
+    drawCentered(text("Free and open source  ·  macOS 13 Ventura and later", 32, .medium, rgb(0xFF9A63)),
                  cx: W / 2, top: 440, height: H)
 }
 save(social, "social-preview.png")

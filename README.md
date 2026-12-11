@@ -40,7 +40,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img src="docs/images/hero-light.png" alt="A MacBook Pro 2017 with the Notch Island notch at the top of its screen, next to the Notch Island settings window" width="920">
+  <img src="docs/images/hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island notch at the top of its screen" width="920">
 </picture>
 
 </div>
@@ -98,7 +98,6 @@ Not sure which Mac you have? Run `sysctl -n hw.model` in Terminal.
 - [ ] MacBook Pro 2018 and 2019
 - [ ] MacBook Pro 2020 (Intel)
 - [ ] MacBook Air with Retina display (2018–2020)
-- [ ] English interface (the app is in German for now)
 
 Want your Mac to be next? [Request it here](https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml).
 
@@ -142,6 +141,13 @@ Notch Island isn't signed with a paid Apple developer certificate yet, so macOS 
 2. Pick a preset or drag the sliders until it looks the way you like.
 3. Close the window. Notch Island keeps running in the menu bar. Click the notch icon there to change something later or to quit.
 
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <img src="docs/images/settings-light.png" alt="The Notch Island settings window with presets, size and corner sliders" width="420">
+</picture>
+</div>
+
 ## Privacy
 
 Notch Island runs entirely on your Mac. There are no accounts, no analytics and no network requests, and it doesn't ask for any permissions. The only thing it saves is your settings.
@@ -160,7 +166,7 @@ cd notch-island
 |---------|--------------|
 | `./build.sh` | Builds `Notch Island.app` for Intel and Apple silicon and packs it into `dist/NotchIsland-macos.dmg` |
 | `swift Tools/make_icon.swift icon.png` | Draws the app icon |
-| `swift Tools/make_promo.swift docs/images build/icon-1024.png docs/images/settings-light.png docs/images/settings-dark.png "MacBook Pro 2017" "December"` | Draws the images in this README |
+| `swift Tools/make_promo.swift docs/images build/icon-1024.png` | Draws the images in this README (run `./build.sh` first) |
 
 ### Adding a Mac model
 

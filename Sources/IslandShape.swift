@@ -1,11 +1,11 @@
 import AppKit
 
-/// Geometrie der Notch: oben bündig mit dem Bildschirmrand, oben links/rechts
-/// sanft nach außen auslaufende „Schultern“ (konkav) und unten weich gerundete Ecken.
+/// The notch geometry: a flat top flush with the screen edge, soft concave "shoulders"
+/// that flow into the menu bar, and smooth rounded corners at the bottom.
 enum IslandShape {
-    /// Wie weit eine Ecke entlang der Kanten ausläuft, relativ zum eingestellten Radius.
-    /// Zusammen mit `controlFactor` ergibt das eine kontinuierliche („Squircle“-)Rundung
-    /// wie bei Apple statt eines harten Kreisbogens.
+    /// How far a corner runs along its edges, relative to the radius you set.
+    /// Together with `controlFactor` this gives a continuous ("squircle") curve like Apple's,
+    /// instead of a plain circular arc.
     static let extentFactor: CGFloat = 1.5
     static let controlFactor: CGFloat = 0.19
 
@@ -25,14 +25,14 @@ enum IslandShape {
         return Metrics(totalWidth: bw + 2 * te, height: h, bodyWidth: bw, topExtent: te, bottomExtent: be)
     }
 
-    /// Pfad im y-nach-oben-Koordinatensystem. `origin` ist die linke untere Ecke der Bounding-Box.
+    /// The outline in a y-up coordinate space. `origin` is the bottom-left corner of the bounding box.
     static func path(_ m: Metrics, origin: CGPoint = .zero) -> CGPath {
         let p = CGMutablePath()
         let W = m.totalWidth, H = m.height, te = m.topExtent, be = m.bottomExtent
 
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: origin.x + x, y: origin.y + y) }
 
-        /// Rundet die Ecke `c` ab. Der aktuelle Punkt liegt bei `c - ext*d1`, das Ende bei `c + ext*d2`.
+        /// Rounds off corner `c`. The current point is at `c - ext*d1`; the curve ends at `c + ext*d2`.
         func corner(_ c: CGPoint, _ d1: CGVector, _ d2: CGVector, _ ext: CGFloat) {
             guard ext > 0.01 else { p.addLine(to: c); return }
             let f = controlFactor
@@ -46,13 +46,13 @@ enum IslandShape {
         let right = CGVector(dx: 1, dy: 0), down = CGVector(dx: 0, dy: -1), up = CGVector(dx: 0, dy: 1)
 
         p.move(to: pt(0, H))
-        corner(pt(te, H), right, down, te)              // linke Schulter (konkav)
+        corner(pt(te, H), right, down, te)              // left shoulder (concave)
         p.addLine(to: pt(te, be))
-        corner(pt(te, 0), down, right, be)              // links unten
+        corner(pt(te, 0), down, right, be)              // bottom left
         p.addLine(to: pt(W - te - be, 0))
-        corner(pt(W - te, 0), right, up, be)            // rechts unten
+        corner(pt(W - te, 0), right, up, be)            // bottom right
         p.addLine(to: pt(W - te, H - te))
-        corner(pt(W - te, H), up, right, te)            // rechte Schulter (konkav)
+        corner(pt(W - te, H), up, right, te)            // right shoulder (concave)
         p.closeSubpath()
         return p
     }
@@ -68,8 +68,8 @@ extension NSScreen {
         return CGDisplayIsBuiltin(id) != 0
     }
 
-    /// Größe der echten Notch, falls vorhanden. Sonst so groß wie die Notch eines 14"-MacBook-Pro
-    /// in echten Millimetern – auf jedem Display physisch gleich groß.
+    /// The size of the real notch, if the screen has one. Otherwise the size of the notch on a
+    /// 14-inch MacBook Pro in real millimetres, so it's physically the same size on every display.
     var naturalNotchSize: CGSize {
         if safeAreaInsets.top > 0, let l = auxiliaryTopLeftArea, let r = auxiliaryTopRightArea {
             let w = frame.width - l.width - r.width

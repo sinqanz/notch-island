@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return true
     }
 
-    // MARK: Menüleiste
+    // MARK: Menu bar
 
     private func installStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -30,12 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let menu = NSMenu()
         menu.delegate = self
-        let visible = NSMenuItem(title: "Insel anzeigen", action: #selector(toggleVisible), keyEquivalent: "")
+        let visible = NSMenuItem(title: "Show Island", action: #selector(toggleVisible), keyEquivalent: "")
         visible.target = self
         menu.addItem(visible)
         visibleItem = visible
 
-        let presetsItem = NSMenuItem(title: "Vorlage", action: nil, keyEquivalent: "")
+        let presetsItem = NSMenuItem(title: "Preset", action: nil, keyEquivalent: "")
         let presets = NSMenu()
         for (i, p) in IslandPreset.allCases.enumerated() {
             let mi = NSMenuItem(title: p.title, action: #selector(applyPreset(_:)), keyEquivalent: "")
@@ -47,11 +47,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(presetsItem)
 
         menu.addItem(.separator())
-        let prefs = NSMenuItem(title: "Einstellungen …", action: #selector(openSettings), keyEquivalent: ",")
+        let prefs = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(prefs)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Notch Island beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Notch Island", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
         item.menu = menu
         statusItem = item
@@ -75,7 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.title = "Notch Island"
             w.styleMask = [.titled, .closable, .miniaturizable]
             w.isReleasedWhenClosed = false
-            // Über der Insel, damit das Fenster auch bei einer riesigen Insel sichtbar bleibt.
+            // Above the island, so the window stays visible even when the island is huge.
             w.level = NSWindow.Level(rawValue: IslandWindow.islandLevel.rawValue + 1)
             w.center()
             settingsWindow = w
@@ -84,7 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
-    /// Kleines Symbol: Bildschirmrahmen mit Notch oben.
+    /// Small icon: a screen outline with a notch at the top.
     private static func statusImage() -> NSImage {
         let size = NSSize(width: 20, height: 14)
         let img = NSImage(size: size, flipped: false) { rect in
@@ -104,22 +104,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return img
     }
 
-    // Minimales Hauptmenü, damit ⌘C/⌘V/⌘W/⌘Q im Einstellungsfenster funktionieren.
+    // A minimal main menu so ⌘C, ⌘V, ⌘W and ⌘Q work in the settings window.
     private func installMainMenu() {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(NSMenuItem(title: "Notch Island beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(NSMenuItem(title: "Quit Notch Island", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Bearbeiten")
-        edit.addItem(NSMenuItem(title: "Ausschneiden", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        edit.addItem(NSMenuItem(title: "Kopieren", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        edit.addItem(NSMenuItem(title: "Einsetzen", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        edit.addItem(NSMenuItem(title: "Alles auswählen", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
-        edit.addItem(NSMenuItem(title: "Fenster schließen", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        edit.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        edit.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        edit.addItem(NSMenuItem(title: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
         editItem.submenu = edit
         main.addItem(editItem)
         NSApp.mainMenu = main

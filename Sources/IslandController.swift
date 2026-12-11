@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import QuartzCore
 
-/// Rahmenloses, durchklickbares Fenster über der Menüleiste.
+/// A borderless, click-through window that sits above the menu bar.
 final class IslandWindow: NSPanel {
     static let islandLevel = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
 
@@ -24,7 +24,7 @@ final class IslandWindow: NSPanel {
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
-    // Erlaubt die Position im Menüleisten-Bereich ganz oben.
+    // Allows the window to sit in the menu bar area at the very top.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -48,7 +48,7 @@ final class IslandView: NSView {
     }
 }
 
-/// Einfache gedämpfte Feder – sorgt für das typische „Dynamic Island“-Nachfedern.
+/// A simple damped spring that gives changes the bouncy Dynamic Island feel.
 private struct Spring {
     var value: CGFloat
     var velocity: CGFloat = 0
@@ -71,7 +71,7 @@ final class IslandController {
     private let settings: IslandSettings
     private let window = IslandWindow()
     private let view = IslandView()
-    private var springs: [Spring]      // Breite, Höhe, Rundung unten, Rundung oben
+    private var springs: [Spring]      // width, height, bottom radius, shoulders
     private var timer: Timer?
     private var lastTick: CFTimeInterval = 0
     private var cancellables = Set<AnyCancellable>()
@@ -80,7 +80,7 @@ final class IslandController {
         self.settings = settings
         let t = Self.targets(settings)
         if settings.springAnimation {
-            // Kleiner „Auftauch“-Effekt beim Start.
+            // A small "pop in" when the app starts.
             springs = [Spring(value: t[0] * 0.45, target: t[0]),
                        Spring(value: t[1] * 0.6, target: t[1]),
                        Spring(value: t[2], target: t[2]),
@@ -169,10 +169,10 @@ final class IslandController {
         }
     }
 
-    // MARK: Zeichnen
+    // MARK: Drawing
 
-    /// `fitWindow`: Fenster exakt auf die Form zuschneiden. Während der Animation wird das Fenster
-    /// nur vergrößert (nie verkleinert), damit Form und Fenster nicht gegeneinander ruckeln.
+    /// `fitWindow`: crop the window to the shape exactly. While animating, the window only grows
+    /// (it never shrinks), so the shape and the window never jitter against each other.
     private func render(fitWindow: Bool) {
         guard let screen = settings.resolvedScreen else { return }
         let sf = screen.frame
