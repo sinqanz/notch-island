@@ -47,6 +47,17 @@
 
 <br>
 
+## Made for the MacBook Pro 2017
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/macbook-pro-2017-dark.png">
+  <img src="docs/images/macbook-pro-2017-light.png" alt="Close-up of a 2017 MacBook Pro: the camera in the top bezel and the Notch Island notch right below it" width="920">
+</picture>
+
+Notch Island 1.0 is fine-tuned for the 13-inch and 15-inch MacBook Pro from 2017. The island sits right below the camera, flush with the top edge of the screen, and is exactly as big as the notch on a 14-inch MacBook Pro: 37 × 6.4 mm.
+
+On the 13-inch model that's 186 × 32 points at the default resolution and 217 × 38 points at **More Space**. Notch Island works it out from the size of your display, so it looks right at every resolution. Open the settings and you'll find your Mac under **Your Mac**, with a green check mark.
+
 ## Features
 
 <table>

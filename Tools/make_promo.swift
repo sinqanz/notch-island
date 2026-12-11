@@ -154,7 +154,7 @@ func makeWallpaper(width: Int, height: Int) -> CGImage {
         fill(c, [rgb(0x3D1768, 0.9), rgb(0x1C0A33)], from: 0.80)
     }
     let ci = CIImage(cgImage: rep.cgImage!)
-    let soft = ci.clampedToExtent().applyingGaussianBlur(sigma: 1.6).cropped(to: ci.extent)
+    let soft = ci.clampedToExtent().applyingGaussianBlur(sigma: 1.6 * CGFloat(width) / 1063).cropped(to: ci.extent)
     return CIContext().createCGImage(soft, from: ci.extent)!
 }
 
@@ -232,15 +232,9 @@ func drawMacBook(_ ctx: CGContext, lidTopCenter: CGPoint, lidWidth: CGFloat, fin
 
     // A faint reflection across the glass
     ctx.saveGState(); ctx.addPath(glassPath); ctx.clip()
-    let sheen = CGMutablePath()
-    sheen.move(to: CGPoint(x: glass.minX, y: glass.maxY))
-    sheen.addLine(to: CGPoint(x: glass.minX + glass.width * 0.42, y: glass.maxY))
-    sheen.addLine(to: CGPoint(x: glass.minX + glass.width * 0.12, y: glass.minY))
-    sheen.addLine(to: CGPoint(x: glass.minX, y: glass.minY))
-    sheen.closeSubpath()
-    ctx.addPath(sheen); ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(0xFFFFFF, 0.07), rgb(0xFFFFFF, 0)], [0, 1]),
-                           start: CGPoint(x: glass.minX, y: glass.maxY), end: CGPoint(x: glass.minX + glass.width * 0.3, y: glass.minY),
+    ctx.drawLinearGradient(gradient([rgb(0xFFFFFF, 0.06), rgb(0xFFFFFF, 0.02), rgb(0xFFFFFF, 0)], [0, 0.5, 1]),
+                           start: CGPoint(x: glass.minX, y: glass.maxY),
+                           end: CGPoint(x: glass.minX + glass.width * 0.35, y: glass.maxY - glass.height * 0.7),
                            options: [])
     ctx.restoreGState()
 
@@ -296,7 +290,7 @@ func drawIcon(_ ctx: CGContext, in r: CGRect) {
     icon.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1)
 }
 
-// MARK: - Hero (1840 × 1240)
+// MARK: - Hero (1840 × 1300)
 
 struct Theme {
     let name: String
@@ -314,7 +308,7 @@ let themes = [
 let wallpaper = makeWallpaper(width: 1063, height: 664)   // display size at a 1200 px lid
 
 for t in themes {
-    let rep = render(1840, 1240) { ctx, W, H in
+    let rep = render(1840, 1300) { ctx, W, H in
         vertical(ctx, [t.bgTop, t.bgBottom], [0, 1], top: H, bottom: 0)
         ctx.drawRadialGradient(gradient([t.glow, t.glow.withAlphaComponent(0)], [0, 1]),
                                startCenter: CGPoint(x: W / 2, y: H * 0.42), startRadius: 0,
@@ -326,8 +320,24 @@ for t in themes {
 
         drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 312), lidWidth: 1200, finish: t.finish,
                     wallpaper: wallpaper, shadow: t.shadow)
+        drawCentered(text("MacBook Pro 13-inch, 2017", 26, .medium, t.subtitle), cx: W / 2, top: 1228, height: H)
     }
     save(rep, "hero-\(t.name).png")
+}
+
+// MARK: - Close-up of the MacBook Pro 2017 (1840 × 760)
+
+let bigWallpaper = makeWallpaper(width: 1675, height: 1047)   // display size at a 1780 px lid
+for t in themes {
+    let rep = render(1840, 760) { ctx, W, H in
+        vertical(ctx, [t.bgTop, t.bgBottom], [0, 1], top: H, bottom: 0)
+        drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 60), lidWidth: 1780, finish: t.finish,
+                    wallpaper: bigWallpaper, shadow: t.shadow)
+        // Fade out towards the bottom
+        ctx.drawLinearGradient(gradient([t.bgBottom.withAlphaComponent(0), t.bgBottom], [0, 1]),
+                               start: CGPoint(x: 0, y: 300), end: CGPoint(x: 0, y: 0), options: [])
+    }
+    save(rep, "macbook-pro-2017-\(t.name).png")
 }
 
 // MARK: - Banner (icon + wordmark, transparent)
@@ -364,7 +374,7 @@ let social = render(1280, 640) { ctx, W, H in
     word.draw(at: CGPoint(x: x0 + iconSize - 16, y: 330 + (iconSize - ws.height) / 2 + 4))
 
     drawCentered(text("The notch, on every Mac.", 52, .semibold, rgb(0xEBDDE3)), cx: W / 2, top: 345, height: H)
-    drawCentered(text("Free and open source  ·  macOS 13 Ventura and later", 32, .medium, rgb(0xFF9A63)),
+    drawCentered(text("Made for the MacBook Pro 2017  ·  Free and open source", 32, .medium, rgb(0xFF9A63)),
                  cx: W / 2, top: 440, height: H)
 }
 save(social, "social-preview.png")
