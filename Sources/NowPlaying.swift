@@ -165,6 +165,8 @@ final class MediaRemoteBackend: NowPlayingBackend {
     private let sendCommand: SendCommand?
     private let setElapsed: SetElapsed?
     private var observers: [NSObjectProtocol] = []
+    /// Counts refreshes, so an answer that arrives after a newer one is thrown away.
+    private var generation = 0
 
     var onUpdate: ((NowPlaying.Snapshot) -> Void)?
 
@@ -195,8 +197,10 @@ final class MediaRemoteBackend: NowPlayingBackend {
     }
 
     func refresh() {
+        generation += 1
+        let current = generation
         getInfo(DispatchQueue.main) { [weak self] dict in
-            guard let self else { return }
+            guard let self, current == self.generation else { return }
             let info = (dict as NSDictionary?) as? [String: Any] ?? [:]
             var s = NowPlaying.Snapshot()
             s.title = info["kMRMediaRemoteNowPlayingInfoTitle"] as? String ?? ""
@@ -209,6 +213,8 @@ final class MediaRemoteBackend: NowPlayingBackend {
             let rate = (info["kMRMediaRemoteNowPlayingInfoPlaybackRate"] as? NSNumber)?.doubleValue ?? 0
 
             let finish: (Bool, Int32) -> Void = { playing, pid in
+                // Several changes often arrive at once; only the newest answer counts.
+                guard current == self.generation else { return }
                 s.isPlaying = playing
                 s.bundleIdentifier = pid > 0 ? NSRunningApplication(processIdentifier: pid)?.bundleIdentifier : nil
                 self.onUpdate?(s)
