@@ -43,9 +43,12 @@ final class NowPlaying: ObservableObject {
         self.backend = backend
         backend?.onUpdate = { [weak self] snapshot in self?.apply(snapshot) }
         backend?.start()
-        // A safety net in case a change notification goes missing.
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
-            self?.backend?.refresh()
+        // A safety net in case a change notification goes missing. The scripting backend asks
+        // every 1.5 seconds on its own, so it doesn't need a second timer.
+        if backend is MediaRemoteBackend {
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
+                self?.backend?.refresh()
+            }
         }
     }
 
@@ -345,9 +348,21 @@ final class ScriptingBackend: NowPlayingBackend {
         run("tell application \"Music\" to get raw data of artwork 1 of current track")?.data
     }
 
+    /// Compiled scripts, so the same AppleScript isn't compiled again every 1.5 seconds.
+    private var compiled: [String: NSAppleScript] = [:]
+
     @discardableResult
     private func run(_ source: String) -> NSAppleEventDescriptor? {
         var error: NSDictionary?
-        return NSAppleScript(source: source)?.executeAndReturnError(&error)
+        let script: NSAppleScript
+        if let cached = compiled[source] {
+            script = cached
+        } else {
+            guard let fresh = NSAppleScript(source: source), fresh.compileAndReturnError(&error) else { return nil }
+            // Seek commands contain a position and change every time; only keep the ones that repeat.
+            if !source.contains("player position to") { compiled[source] = fresh }
+            script = fresh
+        }
+        return script.executeAndReturnError(&error)
     }
 }
