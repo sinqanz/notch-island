@@ -1,8 +1,9 @@
 import AppKit
+import SwiftUI
 import Combine
-import QuartzCore
 
-/// A borderless, click-through window that sits above the menu bar.
+/// A borderless panel above the menu bar. It only catches the mouse while the pointer is on the
+/// island; everywhere else clicks go straight through to whatever is underneath.
 final class IslandWindow: NSPanel {
     static let islandLevel = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
 
@@ -16,10 +17,12 @@ final class IslandWindow: NSPanel {
         level = Self.islandLevel
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         ignoresMouseEvents = true
+        acceptsMouseMovedEvents = true
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         animationBehavior = .none
         isMovable = false
+        becomesKeyOnlyIfNeeded = true
     }
 
     override var canBecomeKey: Bool { false }
@@ -28,67 +31,30 @@ final class IslandWindow: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
-final class IslandView: NSView {
-    let shape = CAShapeLayer()
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        wantsLayer = true
-        layer?.addSublayer(shape)
-        shape.fillColor = NSColor.black.cgColor
-        shape.allowsEdgeAntialiasing = true
-        shape.actions = ["path": NSNull(), "bounds": NSNull(), "position": NSNull()]
-    }
-
+/// Buttons react to the first click, without the app having to come to the front.
+final class IslandHostingView<Content: View>: NSHostingView<Content> {
+    required init(rootView: Content) { super.init(rootView: rootView) }
     required init?(coder: NSCoder) { fatalError() }
-
-    override func viewDidChangeBackingProperties() {
-        super.viewDidChangeBackingProperties()
-        shape.contentsScale = window?.backingScaleFactor ?? 2
-    }
-}
-
-/// A simple damped spring that gives changes the bouncy Dynamic Island feel.
-private struct Spring {
-    var value: CGFloat
-    var velocity: CGFloat = 0
-    var target: CGFloat
-
-    mutating func step(_ dt: CGFloat) {
-        let stiffness: CGFloat = 230
-        let damping: CGFloat = 2 * 0.72 * sqrt(stiffness)
-        let force = -stiffness * (value - target) - damping * velocity
-        velocity += force * dt
-        value += velocity * dt
-    }
-
-    var isSettled: Bool { abs(value - target) < 0.05 && abs(velocity) < 0.5 }
-
-    mutating func snap() { value = target; velocity = 0 }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 final class IslandController {
     private let settings: IslandSettings
+    private let model: IslandModel
     private let window = IslandWindow()
-    private let view = IslandView()
-    private var springs: [Spring]      // width, height, bottom radius, shoulders
-    private var timer: Timer?
-    private var lastTick: CFTimeInterval = 0
+    private var monitors: [Any] = []
+    private var openWork: DispatchWorkItem?
+    private var closeWork: DispatchWorkItem?
+    private var pollTimer: Timer?
     private var cancellables = Set<AnyCancellable>()
+    /// Keeps the island open, for screenshots (`-NIExpanded YES`).
+    private let pinnedOpen = UserDefaults.standard.bool(forKey: "NIExpanded")
 
-    init(settings: IslandSettings) {
+    /// `content` is the SwiftUI island in an `IslandHostingView`; the app delegate creates it on the main actor.
+    init(settings: IslandSettings, model: IslandModel, content: NSView) {
         self.settings = settings
-        let t = Self.targets(settings)
-        if settings.springAnimation {
-            // A small "pop in" when the app starts.
-            springs = [Spring(value: t[0] * 0.45, target: t[0]),
-                       Spring(value: t[1] * 0.6, target: t[1]),
-                       Spring(value: t[2], target: t[2]),
-                       Spring(value: t[3], target: t[3])]
-        } else {
-            springs = t.map { Spring(value: $0, target: $0) }
-        }
-        window.contentView = view
+        self.model = model
+        window.contentView = content
 
         settings.objectWillChange
             .receive(on: RunLoop.main)
@@ -97,34 +63,47 @@ final class IslandController {
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
                                                object: nil, queue: .main) { [weak self] _ in
-            self?.render(fitWindow: true)
+            self?.layout()
         }
 
-        render(fitWindow: true)
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { [weak self] _ in
+            self?.mouseMoved()
+        }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { [weak self] event in
+            self?.mouseMoved()
+            return event
+        }) { monitors.append(m) }
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
+            self?.clickedElsewhere()
+        }) { monitors.append(m) }
+
+        layout()
         updateVisibility()
-        if settings.springAnimation { startAnimating() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            self.model.appeared = true
+            if self.pinnedOpen { self.expand() }
+        }
     }
 
-    private static func targets(_ s: IslandSettings) -> [CGFloat] {
-        let maxW = s.resolvedScreen?.frame.width ?? 4000
-        let maxH = s.resolvedScreen?.frame.height ?? 4000
-        return [min(max(CGFloat(s.width), 4), maxW),
-                min(max(CGFloat(s.height), 4), maxH),
-                max(CGFloat(s.bottomRadius), 0),
-                max(CGFloat(s.topRadius), 0)]
-    }
+    // MARK: Window
 
     private func settingsChanged() {
-        let t = Self.targets(settings)
-        for i in springs.indices { springs[i].target = t[i] }
+        layout()
         updateVisibility()
-        if settings.springAnimation {
-            startAnimating()
-        } else {
-            stopAnimating()
-            for i in springs.indices { springs[i].snap() }
-            render(fitWindow: true)
-        }
+        if settings.openMode == .never, !pinnedOpen { collapse() }
+        mouseMoved()
+    }
+
+    /// The window is a fixed canvas big enough for the open island, so SwiftUI can animate freely.
+    private func layout() {
+        guard let screen = settings.resolvedScreen else { return }
+        let sf = screen.frame
+        let open = model.size(for: .expanded), compact = model.size(for: .compact)
+        let w = min(max(open.width, compact.width) + 80, sf.width).rounded()
+        let h = min(max(open.height, CGFloat(settings.height)) + 50, sf.height).rounded()
+        let frame = NSRect(x: (sf.midX - w / 2).rounded(), y: sf.maxY - h, width: w, height: h)
+        if window.frame != frame { window.setFrame(frame, display: true) }
     }
 
     private func updateVisibility() {
@@ -135,72 +114,81 @@ final class IslandController {
         }
     }
 
-    // MARK: Animation
-
-    private func startAnimating() {
-        guard timer == nil else { return }
-        lastTick = CACurrentMediaTime()
-        let t = Timer(timeInterval: 1.0 / 120.0, repeats: true) { [weak self] _ in self?.tick() }
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
+    /// Where the island is on screen in `state`.
+    private func islandRect(_ state: IslandState) -> NSRect {
+        let size = model.size(for: state)
+        let f = window.frame
+        return NSRect(x: f.midX - size.width / 2, y: f.maxY - size.height, width: size.width, height: size.height)
     }
 
-    private func stopAnimating() {
-        timer?.invalidate()
-        timer = nil
-    }
+    // MARK: Mouse
 
-    private func tick() {
-        let now = CACurrentMediaTime()
-        var elapsed = CGFloat(min(now - lastTick, 1.0 / 20.0))
-        lastTick = now
-        let step: CGFloat = 1.0 / 240.0
-        while elapsed > 0 {
-            let dt = min(step, elapsed)
-            for i in springs.indices { springs[i].step(dt) }
-            elapsed -= dt
+    private func mouseMoved() {
+        guard settings.isVisible, settings.openMode != .never || pinnedOpen else {
+            window.ignoresMouseEvents = true
+            return
         }
-        if springs.allSatisfy({ $0.isSettled }) {
-            for i in springs.indices { springs[i].snap() }
-            stopAnimating()
-            render(fitWindow: true)
-        } else {
-            render(fitWindow: false)
+        var zone = islandRect(model.state).insetBy(dx: -4, dy: 0)
+        zone.size.height += 4   // the very top row of pixels counts too
+        let inside = zone.contains(NSEvent.mouseLocation)
+        if window.ignoresMouseEvents == inside { window.ignoresMouseEvents = !inside }
+
+        switch settings.openMode {
+        case .hover:
+            inside ? scheduleOpen() : scheduleClose()
+        case .click:
+            if inside { cancelClose() }
+        case .never:
+            break
         }
     }
 
-    // MARK: Drawing
+    private func clickedElsewhere() {
+        // Clicks on the island itself go to the island's window, so this is always a click outside.
+        guard model.isExpanded, !pinnedOpen else { return }
+        collapse()
+    }
 
-    /// `fitWindow`: crop the window to the shape exactly. While animating, the window only grows
-    /// (it never shrinks), so the shape and the window never jitter against each other.
-    private func render(fitWindow: Bool) {
-        guard let screen = settings.resolvedScreen else { return }
-        let sf = screen.frame
-        let m = IslandShape.metrics(bodyWidth: max(springs[0].value, 1),
-                                    height: max(springs[1].value, 1),
-                                    bottomRadius: springs[2].value,
-                                    topRadius: springs[3].value)
-
-        let needW = min(ceil(m.totalWidth) + 2, sf.width)
-        let needH = min(ceil(m.height) + 1, sf.height)
-        var winW = needW, winH = needH
-        let current = window.frame
-        let onSameScreen = current.maxY == sf.maxY && abs(current.midX - sf.midX) < 2
-        if !fitWindow && onSameScreen {
-            if current.width >= needW { winW = current.width } else { winW = min(needW + 80, sf.width) }
-            if current.height >= needH { winH = current.height } else { winH = min(needH + 40, sf.height) }
+    private func scheduleOpen() {
+        cancelClose()
+        guard !model.isExpanded, openWork == nil else { return }
+        let work = DispatchWorkItem { [weak self] in
+            self?.openWork = nil
+            self?.expand()
         }
+        openWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
+    }
 
-        let frame = NSRect(x: floor(sf.midX - winW / 2), y: sf.maxY - winH, width: winW, height: winH)
-        if frame != current {
-            window.setFrame(frame, display: false)
+    private func scheduleClose() {
+        openWork?.cancel()
+        openWork = nil
+        guard model.isExpanded, closeWork == nil, !pinnedOpen else { return }
+        let work = DispatchWorkItem { [weak self] in
+            self?.closeWork = nil
+            self?.collapse()
         }
+        closeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+    }
 
-        let origin = CGPoint(x: (sf.midX - m.totalWidth / 2) - frame.minX, y: winH - m.height)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        view.shape.frame = view.bounds
-        view.shape.path = IslandShape.path(m, origin: origin)
-        CATransaction.commit()
+    private func cancelClose() {
+        closeWork?.cancel()
+        closeWork = nil
+    }
+
+    private func expand() {
+        model.setExpanded(true)
+        // A gentle check while open, in case a mouse event goes missing.
+        pollTimer?.invalidate()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.mouseMoved() }
+    }
+
+    private func collapse() {
+        cancelClose()
+        pollTimer?.invalidate()
+        pollTimer = nil
+        model.setExpanded(false)
+        mouseMoved()
     }
 }

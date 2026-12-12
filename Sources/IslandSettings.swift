@@ -27,8 +27,23 @@ enum IslandPreset: String, CaseIterable, Identifiable {
     }
 }
 
+/// How the island opens.
+enum OpenMode: String, CaseIterable, Identifiable {
+    case hover, click, never
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .hover: return "On Hover"
+        case .click: return "On Click"
+        case .never: return "Never (Decoration Only)"
+        }
+    }
+}
+
 final class IslandSettings: ObservableObject {
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
 
     @Published var isVisible: Bool { didSet { defaults.set(isVisible, forKey: Keys.visible) } }
     @Published var width: Double { didSet { defaults.set(width, forKey: Keys.width) } }
@@ -38,16 +53,19 @@ final class IslandSettings: ObservableObject {
     @Published var springAnimation: Bool { didSet { defaults.set(springAnimation, forKey: Keys.spring) } }
     /// The display's name; empty means automatic (the MacBook's built-in display).
     @Published var screenName: String { didSet { defaults.set(screenName, forKey: Keys.screen) } }
+    @Published var openMode: OpenMode { didSet { defaults.set(openMode.rawValue, forKey: Keys.openMode) } }
+    @Published var showMusicWhilePlaying: Bool { didSet { defaults.set(showMusicWhilePlaying, forKey: Keys.music) } }
 
     let isFirstLaunch: Bool
 
     private enum Keys {
         static let visible = "isVisible", width = "width", height = "height"
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
+        static let openMode = "openMode", music = "showMusicWhilePlaying"
     }
 
-    init() {
-        let d = UserDefaults.standard
+    init(defaults d: UserDefaults = .standard) {
+        defaults = d
         isFirstLaunch = d.object(forKey: Keys.width) == nil
         isVisible = d.object(forKey: Keys.visible) as? Bool ?? true
         springAnimation = d.object(forKey: Keys.spring) as? Bool ?? true
@@ -56,6 +74,8 @@ final class IslandSettings: ObservableObject {
         height = d.object(forKey: Keys.height) as? Double ?? 33
         bottomRadius = d.object(forKey: Keys.bottom) as? Double ?? 10
         topRadius = d.object(forKey: Keys.top) as? Double ?? 5
+        openMode = d.string(forKey: Keys.openMode).flatMap(OpenMode.init(rawValue:)) ?? .hover
+        showMusicWhilePlaying = d.object(forKey: Keys.music) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 

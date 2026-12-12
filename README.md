@@ -9,7 +9,7 @@
 
 <p>
   Notch Island is a free, open-source app that puts a MacBook Pro-style notch at the top of your screen.<br>
-  It doesn't do anything else. It just looks the part.
+  Point at it and it opens, with the song that's playing and Apple-style controls.
 </p>
 
 <p>
@@ -40,7 +40,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img src="docs/images/hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island notch at the top of its screen" width="920">
+  <img src="docs/images/hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island player open at the top of its screen" width="920">
 </picture>
 
 </div>
@@ -51,7 +51,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/macbook-pro-2017-dark.png">
-  <img src="docs/images/macbook-pro-2017-light.png" alt="Close-up of a 2017 MacBook Pro: the camera in the top bezel and the Notch Island notch right below it" width="920">
+  <img src="docs/images/macbook-pro-2017-light.png" alt="Close-up of a 2017 MacBook Pro: the camera in the top bezel and the open Notch Island player right below it" width="920">
 </picture>
 
 Notch Island 1.0 is fine-tuned for the 13-inch and 15-inch MacBook Pro from 2017. The island sits right below the camera, flush with the top edge of the screen, and is exactly as big as the notch on a 14-inch MacBook Pro: 37 Ã— 6.4 mm.
@@ -63,9 +63,19 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
 <table>
   <tr>
     <td width="33%" valign="top">
+      <h3>Your music, one hover away</h3>
+      Point at the island and it springs open: artwork, song and artist, a progress bar you can drag, and round play, pause and skip buttons. Works with Music, Spotify and music in your browser.
+    </td>
+    <td width="33%" valign="top">
+      <h3>Live while it plays</h3>
+      While music is playing, the closed island shows the artwork on the left and sound bars on the right, tinted with the colours of the cover.
+    </td>
+    <td width="33%" valign="top">
       <h3>Looks like the real one</h3>
       A flat top that sits flush with the screen edge, soft shoulders that flow into the menu bar and smooth, continuous corners. The same shape as the notch on the new MacBook Pro.
     </td>
+  </tr>
+  <tr>
     <td width="33%" valign="top">
       <h3>True to size</h3>
       On Macs without a notch, the island is as big as the notch of a 14-inch MacBook Pro, measured in millimetres. It looks right on every display and at every resolution.
@@ -74,19 +84,9 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
       <h3>Scale it your way</h3>
       Set the width, the height (from the top edge all the way to the bottom of the screen), the corner radius and the shoulders. Or pick one of four presets.
     </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <h3>Springy</h3>
-      Every change animates with a gentle spring, just like the Dynamic Island. You can turn it off.
-    </td>
     <td width="33%" valign="top">
       <h3>Never in the way</h3>
-      Clicks go straight through the island. There's no Dock icon, just a small notch icon in the menu bar.
-    </td>
-    <td width="33%" valign="top">
-      <h3>Any display</h3>
-      Built-in screen or external monitor, in full-screen apps and on every Space. Starts at login if you want it to.
+      Open it on hover, on click or never. Everywhere else, clicks go straight through to the menu bar. No Dock icon, every display and every Space.
     </td>
   </tr>
 </table>
@@ -127,7 +127,7 @@ Want your Mac to be next? [Request it here](https://github.com/sinqanz/notch-isl
 
 Notch Island isn't signed with a paid Apple developer certificate yet, so macOS shows a warning the first time you open it. Instead of a certificate, you get something you can check yourself:
 
-- **The code is public.** Everything Notch Island does is in this repository, in about 650 lines of Swift.
+- **The code is public.** Everything Notch Island does is in this repository, in about 1,500 lines of Swift.
 - **The disk image is built by GitHub.** Every release is built by [GitHub Actions](.github/workflows/release.yml) straight from this code, not on someone's computer.
 - **Every download can be verified.** Releases come with a `SHA256SUMS.txt` file and a GitHub build attestation that proves the file came from this repository:
 
@@ -150,18 +150,21 @@ Notch Island isn't signed with a paid Apple developer certificate yet, so macOS 
 
 1. Open Notch Island. The island appears at the top of your MacBook's screen and the settings window opens.
 2. Pick a preset or drag the sliders until it looks the way you like.
-3. Close the window. Notch Island keeps running in the menu bar. Click the notch icon there to change something later or to quit.
+3. Play some music and point at the island to open the player.
+4. Close the window. Notch Island keeps running in the menu bar. Click the notch icon there to change something later or to quit.
 
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
-  <img src="docs/images/settings-light.png" alt="The Notch Island settings window with presets, size and corner sliders" width="420">
+  <img src="docs/images/settings-light.png" alt="The Notch Island settings window with interaction options, presets, size and corner sliders" width="420">
 </picture>
 </div>
 
 ## Privacy
 
-Notch Island runs entirely on your Mac. There are no accounts, no analytics and no network requests, and it doesn't ask for any permissions. The only thing it saves is your settings.
+Notch Island runs entirely on your Mac. There are no accounts, no analytics and no network requests. The only thing it saves is your settings.
+
+To show what's playing, Notch Island reads the same Now Playing information as Control Center. On macOS 15.4 and later, Apple no longer shares it with other apps, so there Notch Island asks Music and Spotify directly and macOS asks you once for permission.
 
 ## Building from source
 
@@ -177,7 +180,9 @@ cd notch-island
 |---------|--------------|
 | `./build.sh` | Builds `Notch Island.app` for Intel and Apple silicon and packs it into `dist/NotchIsland-macos.dmg` |
 | `swift Tools/make_icon.swift icon.png` | Draws the app icon |
-| `swift Tools/make_promo.swift docs/images build/icon-1024.png` | Draws the images in this README (run `./build.sh` first) |
+| `"build/Notch Island.app/Contents/MacOS/NotchIsland" --now-playing` | Shows what Notch Island sees playing right now |
+| `"build/Notch Island.app/Contents/MacOS/NotchIsland" --render-island build` | Draws the island in all three states, with a made-up song |
+| `swift Tools/make_promo.swift docs/images build/icon-1024.png build` | Draws the images in this README (run the two commands above first) |
 
 ### Adding a Mac model
 

@@ -2,6 +2,20 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
+## 2.0 – 2026-12-12
+
+### New
+
+- The island opens. Point at it and it springs open into a music player with artwork, song, artist, a progress bar you can drag and Apple-style play, pause and skip buttons.
+- While music plays, the closed island shows the artwork and sound bars in the colours of the cover.
+- Works with Music, Spotify and music in the browser. On macOS 15.4 and later Notch Island talks to Music and Spotify directly and asks once for permission.
+- New Interaction settings: open the island on hover, on click or never, and turn the music view on or off.
+- A light tap on the trackpad when the island opens.
+
+### Changed
+
+- Clicks still go straight through to the menu bar whenever the pointer isn't on the island.
+
 ## 1.0 – 2026-12-11
 
 ### New Macs

@@ -1,6 +1,7 @@
 // Draws the README images: banner, hero (light + dark) and the social preview.
 //
-//   swift Tools/make_promo.swift <out-dir> <icon-1024.png>
+//   "build/Notch Island.app/Contents/MacOS/NotchIsland" --render-island build
+//   swift Tools/make_promo.swift <out-dir> <icon-1024.png> [<folder with island-*.png>]
 //
 // The hero shows a 13-inch MacBook Pro (2017) in its real proportions, with the island
 // drawn true to scale on a 1680 × 1050 pt display.
@@ -9,11 +10,13 @@ import CoreImage
 
 let args = CommandLine.arguments
 guard args.count >= 3 else {
-    print("usage: make_promo.swift <out-dir> <icon-1024.png>")
+    print("usage: make_promo.swift <out-dir> <icon-1024.png> [<folder with island-*.png>]")
     exit(1)
 }
 let outDir = URL(fileURLWithPath: args[1])
 let icon = NSImage(contentsOfFile: args[2])!
+/// The open island as the app draws it (rendered at 3×, 60 × 40 pt of margin around it).
+let openIsland = args.count > 3 ? NSImage(contentsOfFile: args[3] + "/island-expanded.png") : nil
 
 // MARK: - Helpers
 
@@ -169,7 +172,7 @@ let spaceGray = Finish(rim: [rgb(0x9A9AA0), rgb(0x5E5E64)], deck: rgb(0xA8A8AE),
                        front: [rgb(0x86868C), rgb(0x5F5F65), rgb(0x47474C)], notch: [rgb(0x55555B), rgb(0x707076)])
 
 func drawMacBook(_ ctx: CGContext, lidTopCenter: CGPoint, lidWidth: CGFloat, finish: Finish,
-                 wallpaper: CGImage, shadow: NSColor) {
+                 wallpaper: CGImage, shadow: NSColor, island: NSImage? = nil) {
     let mm = lidWidth / 304.1                       // the real lid is 304.1 × 212.4 mm
     let lid = CGRect(x: lidTopCenter.x - lidWidth / 2, y: lidTopCenter.y - 212.4 * mm, width: lidWidth, height: 212.4 * mm)
 
@@ -225,10 +228,18 @@ func drawMacBook(_ ctx: CGContext, lidTopCenter: CGPoint, lidWidth: CGFloat, fin
                           topCenter: CGPoint(x: ic.midX, y: ic.maxY - 1.5 * ui)))
     ctx.fillPath()
 
-    // The island, true to scale (217 × 38 pt)
-    ctx.addPath(notchPath(body: 217 * ui, height: 38 * ui, bottom: 11 * ui, top: 6 * ui,
-                          topCenter: CGPoint(x: screen.midX, y: screen.maxY + 0.5)))
-    ctx.setFillColor(NSColor.black.cgColor); ctx.fillPath()
+    // The island, true to scale: either the open player as rendered by the app, or the closed notch (217 × 38 pt)
+    if let island, let rep = island.representations.first {
+        let w = CGFloat(rep.pixelsWide) / 3 * ui, h = CGFloat(rep.pixelsHigh) / 3 * ui
+        ctx.saveGState(); ctx.clip(to: screen.insetBy(dx: 0, dy: -1))
+        island.draw(in: CGRect(x: screen.midX - w / 2, y: screen.maxY + 0.5 - h, width: w, height: h),
+                    from: .zero, operation: .sourceOver, fraction: 1)
+        ctx.restoreGState()
+    } else {
+        ctx.addPath(notchPath(body: 217 * ui, height: 38 * ui, bottom: 11 * ui, top: 6 * ui,
+                              topCenter: CGPoint(x: screen.midX, y: screen.maxY + 0.5)))
+        ctx.setFillColor(NSColor.black.cgColor); ctx.fillPath()
+    }
 
     // A faint reflection across the glass
     ctx.saveGState(); ctx.addPath(glassPath); ctx.clip()
@@ -315,11 +326,11 @@ for t in themes {
                                endCenter: CGPoint(x: W / 2, y: H * 0.42), endRadius: 820, options: [])
 
         drawCentered(text("The notch, on every Mac.", 88, .bold, t.title, kern: -1.5), cx: W / 2, top: 92, height: H)
-        drawCentered(text("A MacBook Pro-style notch for Macs that don’t have one. Free and open source.", 33, .regular, t.subtitle),
+        drawCentered(text("A MacBook Pro-style notch for Macs that don’t have one, with your music in it.", 33, .regular, t.subtitle),
                      cx: W / 2, top: 208, height: H)
 
         drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 312), lidWidth: 1200, finish: t.finish,
-                    wallpaper: wallpaper, shadow: t.shadow)
+                    wallpaper: wallpaper, shadow: t.shadow, island: openIsland)
         drawCentered(text("MacBook Pro 13-inch, 2017", 26, .medium, t.subtitle), cx: W / 2, top: 1228, height: H)
     }
     save(rep, "hero-\(t.name).png")
@@ -332,7 +343,7 @@ for t in themes {
     let rep = render(1840, 760) { ctx, W, H in
         vertical(ctx, [t.bgTop, t.bgBottom], [0, 1], top: H, bottom: 0)
         drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 60), lidWidth: 1780, finish: t.finish,
-                    wallpaper: bigWallpaper, shadow: t.shadow)
+                    wallpaper: bigWallpaper, shadow: t.shadow, island: openIsland)
         // Fade out towards the bottom
         ctx.drawLinearGradient(gradient([t.bgBottom.withAlphaComponent(0), t.bgBottom], [0, 1]),
                                start: CGPoint(x: 0, y: 300), end: CGPoint(x: 0, y: 0), options: [])

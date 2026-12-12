@@ -31,6 +31,15 @@ struct SettingsView: View {
                 .font(.callout)
             }
 
+            Section("Interaction") {
+                Picker("Open Island", selection: $settings.openMode) {
+                    ForEach(OpenMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                Toggle("Show Music While Playing", isOn: $settings.showMusicWhilePlaying)
+            }
+
             Section("Presets") {
                 HStack(spacing: 8) {
                     ForEach(IslandPreset.allCases) { preset in
@@ -62,7 +71,7 @@ struct SettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("The island is purely decorative and lets every click through. You can open these settings any time from the notch icon in the menu bar.")
+                Text("Point at the island to open the player. Everywhere else, clicks go straight through to the menu bar. You can open these settings any time from the notch icon in the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

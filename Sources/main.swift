@@ -4,6 +4,8 @@ import Combine
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = IslandSettings()
+    private lazy var player = NowPlaying()
+    private lazy var model = IslandModel(settings: settings, player: player)
     private var island: IslandController?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
@@ -11,7 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
-        island = IslandController(settings: settings)
+        if UserDefaults.standard.bool(forKey: "NIDemo") { Demo.fill(player) }
+        let content = IslandHostingView(rootView: IslandRootView(model: model))
+        content.sizingOptions = []
+        island = IslandController(settings: settings, model: model, content: content)
         installStatusItem()
         if settings.isFirstLaunch { openSettings() }
     }
@@ -124,6 +129,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         main.addItem(editItem)
         NSApp.mainMenu = main
     }
+}
+
+if let i = CommandLine.arguments.firstIndex(of: "--render-island"), i + 1 < CommandLine.arguments.count {
+    let folder = URL(fileURLWithPath: CommandLine.arguments[i + 1])
+    Task { @MainActor in
+        Demo.render(to: folder)
+        exit(0)
+    }
+    RunLoop.main.run()
+}
+
+// Prints what's playing right now, to check the music connection (`NotchIsland --now-playing`).
+if CommandLine.arguments.contains("--now-playing") {
+    let backend = NowPlaying.makeBackend()
+    backend?.onUpdate = { s in
+        print(s.title.isEmpty ? "Nothing is playing." : "\(s.isPlaying ? "Playing" : "Paused"): \(s.title) – \(s.artist) [\(Int(s.elapsed + (s.isPlaying ? Date().timeIntervalSince(s.timestamp) : 0)))/\(Int(s.duration)) s, app: \(s.bundleIdentifier ?? "?"), artwork: \(s.artworkData != nil)]")
+        exit(0)
+    }
+    print("Backend: \(backend.map { String(describing: type(of: $0)) } ?? "none")")
+    backend?.start()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { print("No answer."); exit(1) }
+    RunLoop.main.run()
 }
 
 let app = NSApplication.shared

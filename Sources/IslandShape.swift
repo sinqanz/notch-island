@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// The notch geometry: a flat top flush with the screen edge, soft concave "shoulders"
 /// that flow into the menu bar, and smooth rounded corners at the bottom.
@@ -85,5 +86,29 @@ extension NSScreen {
         }
         let w = (frame.width * 0.118).rounded()
         return CGSize(width: w, height: (w / 6.0).rounded())
+    }
+}
+
+/// The notch as a SwiftUI shape. The rect is the whole bounding box, shoulders included;
+/// SwiftUI animates its size and both radii.
+struct NotchShape: Shape {
+    var bottomRadius: CGFloat
+    var topRadius: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(bottomRadius, topRadius) }
+        set { bottomRadius = newValue.first; topRadius = newValue.second }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        guard rect.width > 1, rect.height > 1 else { return Path() }
+        let te = min(max(topRadius, 0) * IslandShape.extentFactor, rect.height * 0.5)
+        let m = IslandShape.metrics(bodyWidth: max(rect.width - 2 * te, 1), height: rect.height,
+                                    bottomRadius: bottomRadius, topRadius: topRadius)
+        // IslandShape draws y-up; flip it into SwiftUI's y-down space.
+        var flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1,
+                                     tx: rect.minX + (rect.width - m.totalWidth) / 2, ty: rect.maxY)
+        guard let cg = IslandShape.path(m).copy(using: &flip) else { return Path() }
+        return Path(cg)
     }
 }
