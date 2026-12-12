@@ -19,6 +19,11 @@ struct SettingsView: View {
                     ForEach(NSScreen.screens.map(\.localizedName), id: \.self) { name in
                         Text(name).tag(name)
                     }
+                    // A display that was chosen but is unplugged right now. The island falls back to the
+                    // built-in display until it's back.
+                    if !settings.screenName.isEmpty, !NSScreen.screens.contains(where: { $0.localizedName == settings.screenName }) {
+                        Text("\(settings.screenName) (Not Connected)").tag(settings.screenName)
+                    }
                 }
             }
 
