@@ -78,7 +78,15 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 480)
+        // Never taller than the screen: below that the form scrolls instead of disappearing behind the Dock.
+        .frame(maxHeight: Self.maxHeight)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The room left on the screen for the window, minus its title bar and a little margin.
+    private static var maxHeight: CGFloat {
+        let visible = NSScreen.main?.visibleFrame.height ?? 800
+        return max(visible - 90, 420)
     }
 
     private var modelStatus: (icon: String, color: Color, text: String) {
