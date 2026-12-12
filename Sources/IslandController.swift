@@ -49,6 +49,8 @@ final class IslandController {
     private var cancellables = Set<AnyCancellable>()
     /// Keeps the island open, for screenshots (`-NIExpanded YES`).
     private let pinnedOpen = UserDefaults.standard.bool(forKey: "NIExpanded")
+    /// Opens and closes the island on its own every few seconds, for screen recordings (`-NIDemoLoop YES`).
+    private let demoLoop = UserDefaults.standard.bool(forKey: "NIDemoLoop")
 
     /// `content` is the SwiftUI island in an `IslandHostingView`; the app delegate creates it on the main actor.
     init(settings: IslandSettings, model: IslandModel, content: NSView) {
@@ -83,6 +85,12 @@ final class IslandController {
             guard let self else { return }
             self.model.appeared = true
             if self.pinnedOpen { self.expand() }
+        }
+        if demoLoop {
+            Timer.scheduledTimer(withTimeInterval: 2.4, repeats: true) { [weak self] _ in
+                guard let self else { return }
+                self.model.isExpanded ? self.collapse() : self.expand()
+            }
         }
     }
 
@@ -126,6 +134,7 @@ final class IslandController {
     // MARK: Mouse
 
     private func mouseMoved() {
+        guard !demoLoop else { return }
         guard settings.isVisible, settings.openMode != .never || pinnedOpen else {
             window.ignoresMouseEvents = true
             return
