@@ -120,7 +120,7 @@ private struct SliderRow: View {
             HStack {
                 Text(title)
                 Spacer()
-                TextField("", value: $value, format: .number.precision(.fractionLength(0)))
+                TextField("", value: clamped, format: .number.precision(.fractionLength(0)))
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 64)
@@ -131,5 +131,10 @@ private struct SliderRow: View {
                 .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 2)
+    }
+
+    /// Typed values are kept inside the slider's range, so "-50" or "0" can't break the island.
+    private var clamped: Binding<Double> {
+        Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) })
     }
 }
