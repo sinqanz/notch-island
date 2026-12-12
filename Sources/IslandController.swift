@@ -133,6 +133,15 @@ final class IslandController {
         let inside = zone.contains(NSEvent.mouseLocation)
         if window.ignoresMouseEvents == inside { window.ignoresMouseEvents = !inside }
 
+        // While a mouse button is held, someone is dragging a window, a file or the progress bar.
+        // Don't pop open under them, and don't close while they're scrubbing.
+        if NSEvent.pressedMouseButtons != 0 {
+            openWork?.cancel()
+            openWork = nil
+            if model.isExpanded { cancelClose() }
+            return
+        }
+
         switch settings.openMode {
         case .hover:
             inside ? scheduleOpen() : scheduleClose()
