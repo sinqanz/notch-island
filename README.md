@@ -27,6 +27,8 @@
 </p>
 
 <p>
+  <a href="https://sinqanz.github.io/notch-island/"><b>Website</b></a>
+  &nbsp;·&nbsp;
   <a href="#download"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="#supported-macs"><b>Supported Macs</b></a>
@@ -42,6 +44,13 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
   <img src="docs/images/hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island player open at the top of its screen" width="920">
 </picture>
+
+<br>
+<br>
+
+<img src="docs/images/demo.gif" alt="The Notch Island notch showing artwork and sound bars, then springing open into a music player and closing again" width="640">
+<br>
+<sub>Point at the island and it springs open. Recorded from the real app, with a made-up song.</sub>
 
 </div>
 
@@ -121,6 +130,10 @@ Want your Mac to be next? [Request it here](https://github.com/sinqanz/notch-isl
       <a href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg"><img src="https://img.shields.io/badge/Intel_+_Apple_silicon-.dmg-C2410C?style=for-the-badge&labelColor=2A0B20" alt="Download Notch Island for macOS"></a>
     </td>
   </tr>
+  <tr>
+    <td><b>Homebrew</b></td>
+    <td><code>brew install --cask sinqanz/tap/notch-island</code></td>
+  </tr>
 </table>
 
 ### Is it safe to install?
@@ -182,6 +195,7 @@ cd notch-island
 | `swift Tools/make_icon.swift icon.png` | Draws the app icon |
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" --now-playing` | Shows what Notch Island sees playing right now |
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" --render-island build` | Draws the island in all three states, with a made-up song |
+| `"build/Notch Island.app/Contents/MacOS/NotchIsland" -NIDemo YES -NIDemoLoop YES` | Opens and closes the island on its own with a made-up song, for screen recordings |
 | `swift Tools/make_promo.swift docs/images build/icon-1024.png build` | Draws the images in this README (run the two commands above first) |
 
 ### Adding a Mac model
@@ -191,6 +205,8 @@ Add the model to `Sources/MacModels.swift`, check the island on the real machine
 ## Contributing
 
 Ideas, bug reports and pull requests are welcome. The quickest way to help is to [request your Mac](https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml) and tell us how the island looks on it.
+
+If Notch Island makes your Mac a little nicer, a ⭐ on GitHub helps other people with older Macs find it.
 
 ## License
 

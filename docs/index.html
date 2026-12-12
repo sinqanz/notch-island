@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notch Island – The notch, on every Mac</title>
+  <meta name="description" content="Notch Island is a free, open-source app that puts a MacBook Pro-style notch at the top of your screen. Point at it and it opens into a music player. Made for Macs without a notch, like the MacBook Pro 2017.">
+  <link rel="canonical" href="https://sinqanz.github.io/notch-island/">
+  <link rel="icon" type="image/png" href="images/icon-256.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Notch Island">
+  <meta property="og:title" content="Notch Island – The notch, on every Mac">
+  <meta property="og:description" content="A free, open-source MacBook Pro-style notch for Macs that don't have one, with your music one hover away.">
+  <meta property="og:url" content="https://sinqanz.github.io/notch-island/">
+  <meta property="og:image" content="https://sinqanz.github.io/notch-island/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Notch Island – The notch, on every Mac">
+  <meta name="twitter:description" content="A free, open-source MacBook Pro-style notch for Macs that don't have one, with your music one hover away.">
+  <meta name="twitter:image" content="https://sinqanz.github.io/notch-island/images/social-preview.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Notch Island",
+    "description": "A MacBook Pro-style notch for Macs that don't have one. Point at it and it opens into a music player.",
+    "operatingSystem": "macOS 13 Ventura or later",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "2.0.1",
+    "downloadUrl": "https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Sinqanz", "url": "https://github.com/sinqanz" },
+    "image": "https://sinqanz.github.io/notch-island/images/social-preview.png"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #ffffff; --bg2: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73; --card: #ffffff; --line: rgba(0,0,0,0.08);
+      --accent: #0071e3; --accent-hover: #0077ed; --code: #f5f5f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #000000; --bg2: #101012; --fg: #f5f5f7; --muted: #a1a1a6; --card: #1c1c1e; --line: rgba(255,255,255,0.1);
+              --accent: #2997ff; --accent-hover: #47a6ff; --code: #1c1c1e; }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+           -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+          background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+    nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--fg); }
+    nav .brand img { width: 26px; height: 26px; }
+    nav .links { display: flex; gap: 22px; font-size: 14px; }
+    nav .links a { color: var(--fg); opacity: 0.8; }
+
+    header { text-align: center; padding: 72px 0 28px; }
+    h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 14px; font-weight: 700; }
+    .lead { font-size: clamp(19px, 2.4vw, 24px); color: var(--muted); max-width: 720px; margin: 0 auto 30px; }
+    .buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 980px; font-size: 17px; font-weight: 500; }
+    .btn:hover { text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.secondary { color: var(--accent); border: 1px solid var(--accent); }
+    .fineprint { color: var(--muted); font-size: 14px; margin-top: 16px; }
+    .hero { margin: 36px auto 0; max-width: 980px; }
+
+    section { padding: 72px 0; }
+    section.alt { background: var(--bg2); }
+    h2 { font-size: clamp(30px, 4.5vw, 44px); letter-spacing: -0.015em; line-height: 1.1; margin: 0 0 14px; text-align: center; }
+    .sub { text-align: center; color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto 36px; }
+
+    .demo { max-width: 760px; margin: 0 auto; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+    .card h3 { margin: 0 0 8px; font-size: 21px; }
+    .card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .closeup { max-width: 980px; margin: 0 auto 26px; border-radius: 18px; overflow: hidden; }
+    .center { text-align: center; }
+
+    .install { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; max-width: 900px; margin: 0 auto; }
+    pre { margin: 12px 0 0; background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto;
+          font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; position: relative; }
+    .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+            border-radius: 8px; font-size: 12px; padding: 4px 10px; cursor: pointer; }
+    ol { padding-left: 22px; margin: 10px 0 0; color: var(--muted); }
+
+    table { width: 100%; max-width: 760px; margin: 0 auto; border-collapse: collapse; font-size: 16px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; }
+    code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; }
+
+    .faq { max-width: 760px; margin: 0 auto; }
+    details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+    summary { cursor: pointer; font-weight: 600; font-size: 18px; }
+    details p { color: var(--muted); margin: 10px 0 0; }
+
+    footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; text-align: center; }
+    footer p { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#"><img src="images/icon-256.png" alt="">Notch Island</a>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/sinqanz/notch-island">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <h1>The notch, on every Mac.</h1>
+      <p class="lead">Notch Island puts a MacBook Pro-style notch at the top of your screen. Point at it and it opens into a music player, with Apple-style controls.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a>
+        <a class="btn secondary" href="https://github.com/sinqanz/notch-island">View on GitHub</a>
+      </div>
+      <p class="fineprint">Free and open source · macOS 13 Ventura or later · Intel and Apple silicon</p>
+      <picture class="hero">
+        <source media="(prefers-color-scheme: dark)" srcset="images/site-hero-dark.png">
+        <img src="images/site-hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island player open at the top of its screen" width="1840" height="1010">
+      </picture>
+    </div>
+  </header>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Point at it. It springs open.</h2>
+      <p class="sub">While music plays, the island shows the artwork and sound bars. Move the pointer onto it and it opens into a full player.</p>
+      <div class="demo"><img src="images/demo.gif" alt="The Notch Island notch showing artwork and sound bars, then springing open into a music player and closing again" width="760" height="300"></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Small app. Big notch energy.</h2>
+      <p class="sub">Everything you'd expect from the notch on a new MacBook Pro, on the Mac you already have.</p>
+      <div class="grid">
+        <div class="card"><h3>Your music, one hover away</h3><p>Artwork, song and artist, a progress bar you can drag, and round play, pause and skip buttons. Works with Music, Spotify and music in your browser.</p></div>
+        <div class="card"><h3>Live while it plays</h3><p>The closed island shows the artwork on the left and sound bars on the right, tinted with the colours of the cover.</p></div>
+        <div class="card"><h3>Looks like the real one</h3><p>A flat top flush with the screen edge, soft shoulders that flow into the menu bar and smooth, continuous corners.</p></div>
+        <div class="card"><h3>True to size</h3><p>On Macs without a notch, the island is as big as the notch of a 14-inch MacBook Pro, measured in millimetres.</p></div>
+        <div class="card"><h3>Scale it your way</h3><p>Width, height, corner radius and shoulders, or one of four presets. Open it on hover, on click or never.</p></div>
+        <div class="card"><h3>Never in the way</h3><p>Clicks go straight through to the menu bar whenever the pointer isn't on the island. No Dock icon.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Made for the MacBook Pro 2017.</h2>
+      <p class="sub">Fine-tuned for the 13-inch and 15-inch MacBook Pro from 2017, with new Mac models arriving regularly.</p>
+      <picture class="closeup">
+        <source media="(prefers-color-scheme: dark)" srcset="images/macbook-pro-2017-dark.png">
+        <img src="images/macbook-pro-2017-light.png" alt="Close-up of a 2017 MacBook Pro with the open Notch Island player right below the camera" width="1840" height="760">
+      </picture>
+      <table>
+        <tr><th>Mac</th><th>Model identifier</th><th>Since</th></tr>
+        <tr><td>MacBook Pro 13-inch (2017)</td><td><code>MacBookPro14,1</code> · <code>MacBookPro14,2</code></td><td>1.0</td></tr>
+        <tr><td>MacBook Pro 15-inch (2017)</td><td><code>MacBookPro14,3</code></td><td>1.0</td></tr>
+      </table>
+      <p class="fineprint center">Notch Island runs on every Mac with macOS 13 or later. <a href="https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml">Ask for your Mac</a>.</p>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>Get Notch Island.</h2>
+      <p class="sub">Free, open source and built by GitHub Actions straight from the code.</p>
+      <div class="install">
+        <div class="card">
+          <h3>Download</h3>
+          <p>One disk image for Intel and Apple silicon.</p>
+          <ol>
+            <li>Open the disk image and drag Notch Island into Applications.</li>
+            <li>Open it once and close the warning.</li>
+            <li>In System Settings › Privacy &amp; Security, click Open Anyway.</li>
+          </ol>
+          <p style="margin-top:16px"><a class="btn primary" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a></p>
+        </div>
+        <div class="card">
+          <h3>Homebrew</h3>
+          <p>Prefer the command line? Install and update with Homebrew.</p>
+          <pre><code>brew install --cask sinqanz/tap/notch-island</code><button class="copy" type="button">Copy</button></pre>
+          <p style="margin-top:12px">The first time you open it, macOS asks you to confirm in Privacy &amp; Security, just like the download.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Why does macOS show a warning?</summary>
+          <p>Notch Island isn't signed with a paid Apple developer certificate yet. Instead, the code is public, every release is built by GitHub Actions, and each download comes with checksums and a build attestation you can verify with <code>gh attestation verify NotchIsland-macos.dmg --repo sinqanz/notch-island</code>.</p>
+        </details>
+        <details>
+          <summary>Does it collect any data?</summary>
+          <p>No. There are no accounts, no analytics and no network requests. To show what's playing, it reads the same Now Playing information as Control Center. On macOS 15.4 and later it asks Music and Spotify directly, and macOS asks you once for permission.</p>
+        </details>
+        <details>
+          <summary>My Mac already has a notch. Does it work there too?</summary>
+          <p>Yes. On a Mac with a real notch, the island takes on its exact size and adds the music player.</p>
+        </details>
+        <details>
+          <summary>Can I make it bigger, or turn the music off?</summary>
+          <p>Yes. Width, height, corners, presets, opening on hover or click, and the music view are all in the settings, which you open from the notch icon in the menu bar.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p><a href="https://github.com/sinqanz/notch-island">GitHub</a> · <a href="https://github.com/sinqanz/notch-island/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/sinqanz/notch-island/blob/main/LICENSE">Apache License 2.0</a></p>
+      <p>Mac, MacBook Pro and Dynamic Island are trademarks of Apple Inc. Notch Island is an independent project and isn't affiliated with or endorsed by Apple.</p>
+    </div>
+  </footer>
+
+  <script>
+    for (const button of document.querySelectorAll(".copy")) {
+      button.addEventListener("click", async () => {
+        const text = button.parentElement.querySelector("code").textContent;
+        try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch { button.textContent = "Select and copy"; }
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      });
+    }
+  </script>
+</body>
+</html>
