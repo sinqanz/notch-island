@@ -29,7 +29,7 @@ final class NowPlaying: ObservableObject {
     @Published private(set) var duration: Double = 0
     @Published private(set) var isPlaying = false
     @Published private(set) var appIcon: NSImage?
-    @Published private(set) var appName: String?
+    @Published private(set) var appBundleIdentifier: String?
     private(set) var elapsedAtTimestamp: Double = 0
     private(set) var timestamp = Date()
 
@@ -116,12 +116,12 @@ final class NowPlaying: ObservableObject {
         }
 
         if let id = s.bundleIdentifier, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
-            if appName != id {
-                appName = id
+            if appBundleIdentifier != id {
+                appBundleIdentifier = id
                 appIcon = NSWorkspace.shared.icon(forFile: url.path)
             }
-        } else if appName != nil {
-            appName = nil
+        } else if appBundleIdentifier != nil {
+            appBundleIdentifier = nil
             appIcon = nil
         }
     }
