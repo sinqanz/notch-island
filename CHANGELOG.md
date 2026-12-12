@@ -2,6 +2,19 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
+## 2.0.1 – 2026-12-12
+
+### Fixed
+
+- The settings window no longer runs off the bottom of the screen. On smaller screens it scrolls instead.
+- The island no longer springs open while you drag a window, a file or text across the top of the screen.
+- An open island stays open while you drag its progress bar, even if the pointer slips outside.
+- Hiding the island while it's open now closes it.
+- Numbers typed next to the sliders stay inside the slider's range.
+- A display that's unplugged shows up as "Not Connected" in the Display picker.
+- The player no longer briefly shows the previous song when a track changes.
+- On macOS 15.4 and later, Notch Island asks Music and Spotify less often and uses less CPU.
+
 ## 2.0 – 2026-12-12
 
 ### New
