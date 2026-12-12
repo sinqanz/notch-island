@@ -91,7 +91,9 @@ final class IslandController {
     private func settingsChanged() {
         layout()
         updateVisibility()
-        if settings.openMode == .never, !pinnedOpen { collapse() }
+        // Hiding the island, or switching to "Never", closes it right away instead of leaving it
+        // open in the background until the pointer moves again.
+        if (settings.openMode == .never || !settings.isVisible), !pinnedOpen, model.isExpanded { collapse() }
         mouseMoved()
     }
 
