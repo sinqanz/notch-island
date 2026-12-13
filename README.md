@@ -73,7 +73,7 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
   <tr>
     <td width="33%" valign="top">
       <h3>Your music, one hover away</h3>
-      Point at the island and it springs open: artwork, song and artist, a progress bar you can drag, and round play, pause and skip buttons. Works with Music, Spotify and music in your browser.
+      Point at the island and it springs open: artwork, song and artist, a progress bar you can drag, and round play, pause and skip buttons. Click the cover to jump to the app. Works with Music, Spotify and music in your browser.
     </td>
     <td width="33%" valign="top">
       <h3>Live while it plays</h3>
@@ -95,7 +95,7 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
     </td>
     <td width="33%" valign="top">
       <h3>Never in the way</h3>
-      Open it on hover, on click or never. Everywhere else, clicks go straight through to the menu bar. No Dock icon, every display and every Space.
+      Open it on hover, on click, with Control-Option-N or never. Everywhere else, clicks go straight through to the menu bar. No Dock icon, every display and every Space.
     </td>
   </tr>
 </table>
