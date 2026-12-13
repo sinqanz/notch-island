@@ -6,6 +6,13 @@ struct SettingsView: View {
     @State private var loginEnabled = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
+    /// Each display name once. Two identical monitors share a name, and a list with the same entry
+    /// twice confuses the picker.
+    private var screenNames: [String] {
+        var seen = Set<String>()
+        return NSScreen.screens.map(\.localizedName).filter { seen.insert($0).inserted }
+    }
+
     private var screenSize: CGSize {
         settings.resolvedScreen?.frame.size ?? CGSize(width: 1680, height: 1050)
     }
@@ -16,7 +23,7 @@ struct SettingsView: View {
                 Toggle("Show Island", isOn: $settings.isVisible)
                 Picker("Display", selection: $settings.screenName) {
                     Text("Automatic (Built-in Display)").tag("")
-                    ForEach(NSScreen.screens.map(\.localizedName), id: \.self) { name in
+                    ForEach(screenNames, id: \.self) { name in
                         Text(name).tag(name)
                     }
                     // A display that was chosen but is unplugged right now. The island falls back to the
