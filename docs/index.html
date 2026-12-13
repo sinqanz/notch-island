@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>Notch Island – The notch, on every Mac</title>
   <meta name="description" content="Notch Island is a free, open-source app that puts a MacBook Pro-style notch at the top of your screen. Point at it and it opens into a music player. Made for Macs without a notch, like the MacBook Pro 2017.">
   <link rel="canonical" href="https://sinqanz.github.io/notch-island/">
   <link rel="icon" type="image/png" href="images/icon-256.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <meta name="theme-color" content="#FBFBFC" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#131015" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Notch Island">
@@ -42,114 +42,103 @@
   }
   </script>
 
-  <script>document.documentElement.classList.add("js");</script>
-
   <style>
     :root {
-      --bg: #FBFBFC; --bg-2: #F1F1F3; --fg: #1A1A1C; --muted: #6E6E73; --faint: #A1A1A6; --line: #E2E2E5;
-      --band: linear-gradient(#FBFBFC, #ECECEF);
-      --dark: #0B0B0C; --dark-fg: #F4F3EF; --dark-muted: #9C9A95; --dark-line: #2A2A2C;
-      --btn: #141414; --btn-fg: #FFFFFF;
+      --text: #191919; --text-2: #5F5E5B; --text-3: #91908C;
+      --line: rgba(55, 53, 47, 0.1); --line-strong: rgba(55, 53, 47, 0.16);
+      --card: #F7F6F3; --card-2: #F1F0ED; --hover: rgba(55, 53, 47, 0.06);
+      --blue: #2383E2;
+      --tag-green: #DBEDDB; --tag-green-ink: #1C3829;
+      --tag-gray: #E3E2E0; --tag-gray-ink: #32302C;
+      --tag-blue: #D3E5EF; --tag-blue-ink: #183347;
       --spring: cubic-bezier(0.3, 1.35, 0.55, 1);
-      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #131015; --bg-2: #1A171C; --fg: #F4F3EF; --muted: #A09DA3; --faint: #6F6C72; --line: #2B282E;
-        --band: linear-gradient(#131015, #050506);
-        --dark: #000000; --dark-line: #222224;
-        --btn: #F4F3EF; --btn-fg: #0B0B0C;
-      }
-    }
-
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 64px; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
     body {
-      margin: 0; background: var(--bg); color: var(--fg); overflow-x: hidden;
-      font: 17px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+      margin: 0; background: #FFFFFF; color: var(--text); overflow-x: hidden;
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     img { max-width: 100%; height: auto; display: block; }
-    code { font: 0.88em/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
-    .narrow { max-width: 760px; }
+    code, pre { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    h1, h2, h3 { font-weight: 600; margin: 0; }
-    h1 { font-size: clamp(44px, 7.2vw, 80px); line-height: 1.02; letter-spacing: -0.035em; }
-    h2 { font-size: clamp(34px, 4.8vw, 54px); line-height: 1.06; letter-spacing: -0.03em; }
-    h3 { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
+    h1, h2, h3 { margin: 0; font-weight: 700; color: var(--text); }
+    h1 { font-size: clamp(42px, 7vw, 72px); line-height: 1.04; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.1; letter-spacing: -0.03em; }
+    h3 { font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
     p { margin: 0; }
-    .lede { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.45; color: var(--muted); letter-spacing: -0.01em; }
+    .sub { font-size: clamp(18px, 2vw, 20px); line-height: 1.5; color: var(--text-2); }
+    .text-link { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .text-link:hover { text-decoration: underline; }
 
-    .link { color: var(--fg); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--line); padding-bottom: 1px; transition: border-color 0.2s; }
-    .link:hover { border-color: var(--fg); }
-
-    .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 24px; border-radius: 999px; border: 0; cursor: pointer;
-           background: var(--btn); color: var(--btn-fg); font: 500 16px/1 system-ui, -apple-system, sans-serif; text-decoration: none; white-space: nowrap;
-           transition: opacity 0.2s, transform 0.2s var(--ease); }
-    .btn:hover { opacity: 0.86; }
-    .btn:active { transform: scale(0.97); }
-    .btn small { font-size: 13px; opacity: 0.6; font-weight: 400; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 8px; border: 0; cursor: pointer;
+           font: 500 15px/1 system-ui, -apple-system, sans-serif; text-decoration: none; white-space: nowrap; transition: background 0.15s; }
+    .btn svg { width: 17px; height: 17px; flex: none; }
+    .btn.black { background: #191919; color: #fff; }
+    .btn.black:hover { background: #333; }
+    .btn.gray { background: var(--card-2); color: var(--text); }
+    .btn.gray:hover { background: #E8E7E3; }
+    .btn.big { height: 48px; padding: 0 20px; font-size: 16px; }
 
     /* Header */
-    .nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
-           backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
-           border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+           border-bottom: 1px solid transparent; transition: border-color 0.2s; }
     .nav.scrolled { border-color: var(--line); }
-    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 16px; text-decoration: none; letter-spacing: -0.01em; }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; text-decoration: none; letter-spacing: -0.01em; }
     .brand img { width: 26px; height: 26px; }
-    .nav nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
-    .nav nav a { text-decoration: none; color: var(--muted); transition: color 0.2s; }
-    .nav nav a:hover { color: var(--fg); }
-    .nav nav a.cta { color: var(--btn-fg); background: var(--btn); padding: 7px 14px; border-radius: 999px; font-weight: 500; }
-    .nav nav a.cta:hover { color: var(--btn-fg); opacity: 0.86; }
+    .nav nav { display: flex; align-items: center; gap: 4px; }
+    .nav nav a.item { padding: 6px 10px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: var(--text); }
+    .nav nav a.item:hover { background: var(--hover); }
+    .nav nav .btn { height: 34px; padding: 0 12px; font-size: 14px; margin-left: 8px; }
 
     /* Hero */
-    .hero { padding: 96px 0 0; text-align: center; }
-    .hero .kicker { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
-    .hero .kicker a { text-decoration: none; }
-    .hero .kicker a:hover { color: var(--fg); }
-    .hero h1 { margin: 0 auto 22px; max-width: 900px; }
-    .hero .lede { max-width: 620px; margin: 0 auto 36px; }
-    .actions { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
-    .meta { margin-top: 22px; font-size: 14px; color: var(--faint); }
-    .meta span + span::before { content: "·"; margin: 0 10px; }
-    /* The product shot has a soft vertical gradient behind it; the band continues it to the window edges. */
-    .hero-band { margin-top: 56px; background: var(--band); }
-    .hero-shot { display: block; margin: 0 auto; max-width: 1200px; }
+    .hero { padding: 80px 0 0; text-align: center; }
+    .announce { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--card);
+                font-size: 14px; color: var(--text-2); text-decoration: none; margin-bottom: 26px; }
+    .announce:hover { background: var(--card-2); }
+    .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; }
+    .tag.green { background: var(--tag-green); color: var(--tag-green-ink); }
+    .tag.gray { background: var(--tag-gray); color: var(--tag-gray-ink); }
+    .tag.blue { background: var(--tag-blue); color: var(--tag-blue-ink); }
+    .announce .tag { border-radius: 999px; }
+    .hero h1 { max-width: 820px; margin: 0 auto 20px; }
+    .hero .sub { max-width: 600px; margin: 0 auto 30px; }
+    .hero .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .hero .small { margin-top: 18px; font-size: 14px; color: var(--text-3); }
 
-    section { padding: 140px 0; }
-    .head { max-width: 680px; margin-bottom: 64px; }
-    .head.center { margin-left: auto; margin-right: auto; text-align: center; }
-    .head h2 { margin-bottom: 18px; }
-
-    /* Dark, interactive close-up */
-    .dark { background: var(--dark); color: var(--dark-fg); }
-    .dark .lede { color: var(--dark-muted); }
-    .closeup { max-width: 1000px; margin: 0 auto; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
-    .lid { position: relative; padding: 26px 24px 0; border-radius: 28px 28px 0 0; background: linear-gradient(#2E2E31, #1C1C1E 40%);
-           box-shadow: inset 0 0 0 1.5px #3C3C40, inset 0 2px 0 #4A4A4F; }
-    .cam { position: absolute; top: 10px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
-           background: radial-gradient(circle at 38% 38%, #4B5B78 0, #15171C 55%); }
-    .display { position: relative; height: clamp(320px, 44vw, 460px); overflow: hidden; border-radius: 3px 3px 0 0;
-               background:
-                 radial-gradient(140% 70% at 85% 105%, rgba(140, 52, 42, 0.55), transparent 60%),
-                 radial-gradient(120% 60% at 10% 100%, rgba(186, 84, 60, 0.45), transparent 60%),
-                 linear-gradient(180deg, #F6DCC4 0%, #F3BE98 42%, #E99671 72%, #C8694E 100%); }
-    .menubar { position: absolute; inset: 0 0 auto 0; height: 25px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
-               background: rgba(255, 246, 238, 0.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-               color: rgba(20, 12, 8, 0.86); font-size: 12.5px; font-weight: 500; }
+    /* The demo: the top of a Mac screen with a window open and the island above it */
+    .demo { margin: 64px auto 0; max-width: 1000px; }
+    .screen { position: relative; height: clamp(400px, 52vw, 520px); border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong);
+              box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04), 0 18px 48px -18px rgba(15, 15, 15, 0.22);
+              background: linear-gradient(180deg, #E4ECF5 0%, #D3DFEC 55%, #C4D3E4 100%); }
+    .menubar { position: absolute; inset: 0 0 auto 0; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+               background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+               font-size: 12.5px; font-weight: 500; color: rgba(25, 25, 25, 0.88); text-align: left; }
     .menubar .l, .menubar .r { display: flex; align-items: center; gap: 15px; }
     .menubar b { font-weight: 700; }
     .menubar svg { width: 15px; height: 15px; display: block; }
-    .hint { text-align: center; color: var(--dark-muted); font-size: 14px; margin-top: 8px; }
+    .window { position: absolute; left: 50%; bottom: -14px; width: min(560px, 84%); height: 54%; transform: translateX(-50%);
+              background: #fff; border-radius: 10px 10px 0 0; box-shadow: 0 0 0 1px rgba(15, 15, 15, 0.08), 0 16px 40px -12px rgba(15, 15, 15, 0.25);
+              text-align: left; overflow: hidden; }
+    .window .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    .window .bar i { width: 11px; height: 11px; border-radius: 50%; background: #DAD9D6; }
+    .window .body { padding: 20px 28px; }
+    .window .body h4 { margin: 0 0 12px; font-size: 22px; letter-spacing: -0.02em; }
+    .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14.5px; color: var(--text); }
+    .todo li { display: flex; align-items: center; gap: 9px; }
+    .todo li::before { content: ""; width: 14px; height: 14px; border: 1.5px solid #A5A49F; border-radius: 3px; flex: none; }
+    .todo li.done { color: var(--text-3); text-decoration: line-through; }
+    .todo li.done::before { background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--blue); }
+    .hint { margin-top: 14px; font-size: 14px; color: var(--text-3); text-align: center; }
 
     .island {
       --w: 168px; --h: 30px; --r: 10px; --s: 9px;
       position: absolute; top: 0; left: 50%; z-index: 5; width: var(--w); height: var(--h); transform: translateX(-50%);
-      background: #000; color: #fff; text-align: left; border-radius: 0 0 var(--r) var(--r); cursor: default; outline: none;
+      background: #000; color: #fff; text-align: left; border-radius: 0 0 var(--r) var(--r); outline: none;
       transition: width 0.42s var(--spring), height 0.42s var(--spring), border-radius 0.42s var(--spring), box-shadow 0.3s;
       -webkit-tap-highlight-color: transparent;
     }
@@ -157,21 +146,23 @@
     .island::before { left: calc(-1 * var(--s)); background: radial-gradient(circle at 0 100%, transparent calc(var(--s) - 0.5px), #000 var(--s)); }
     .island::after { right: calc(-1 * var(--s)); background: radial-gradient(circle at 100% 100%, transparent calc(var(--s) - 0.5px), #000 var(--s)); }
     .island[data-state="compact"] { --w: 236px; }
-    .island[data-state="expanded"] { --w: min(420px, calc(100% - 36px)); --h: 196px; --r: 30px; box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.55); }
-    .island:focus-visible { box-shadow: 0 0 0 3px #FF8A4C; }
+    .island[data-state="expanded"] { --w: min(420px, calc(100% - 36px)); --h: 196px; --r: 30px; box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.45); }
+    .island:focus-visible { box-shadow: 0 0 0 3px var(--blue); }
     .compact-row { position: absolute; inset: 0 0 auto 0; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 11px;
                    opacity: 0; transition: opacity 0.15s; pointer-events: none; }
     .island[data-state="compact"] .compact-row { opacity: 1; transition: opacity 0.25s 0.12s; }
     .player { position: absolute; inset: 0; padding: 11px 28px 13px; display: flex; flex-direction: column; gap: 10px;
               opacity: 0; pointer-events: none; transition: opacity 0.12s; overflow: hidden; }
     .island[data-state="expanded"] .player { opacity: 1; pointer-events: auto; transition: opacity 0.28s 0.14s; }
-    .player .top { height: 20px; display: flex; align-items: center; justify-content: space-between; }
-    .app { width: 17px; height: 17px; border-radius: 4.5px; background: linear-gradient(160deg, #FF7AA2, #FF3B5C); display: grid; place-items: center; }
+
+    /* Player parts, shared by the demo and the cards below */
+    .ptop { height: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .app { width: 17px; height: 17px; border-radius: 4.5px; background: linear-gradient(160deg, #FC5C7D, #E8334A); display: grid; place-items: center; }
     .app svg { width: 10px; height: 10px; }
     .song { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .song > div:last-child { min-width: 0; }
-    .title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 12.5px; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title { font-size: 14.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .progress { display: flex; align-items: center; gap: 10px; font: 500 10.5px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.55); }
     .progress .t { width: 34px; text-align: right; }
     .progress .t.rest { text-align: left; }
@@ -180,11 +171,11 @@
     .bar:hover i { height: 6.5px; }
     .bar b { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; }
     .controls { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: -2px; }
-    .controls button { border: 0; background: transparent; color: #fff; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
-                       transition: background 0.15s, transform 0.2s var(--spring); }
+    .controls button, .controls span { border: 0; background: transparent; color: #fff; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+    .controls button { cursor: pointer; transition: background 0.15s, transform 0.2s var(--spring); }
     .controls button:hover { background: rgba(255, 255, 255, 0.12); }
     .controls button:active { transform: scale(0.88); }
-    .controls button:focus-visible { outline: 2px solid #FF8A4C; outline-offset: 1px; }
+    .controls button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
     .controls .skip { width: 36px; height: 36px; }
     .controls .skip svg { width: 21px; height: 21px; }
     .controls .play { width: 48px; height: 48px; }
@@ -193,119 +184,143 @@
     .art.small { width: 20px; height: 20px; border-radius: 5px; }
     .art.big { width: 54px; height: 54px; border-radius: 12px; }
     .art::before, .art::after { content: ""; position: absolute; }
-    .art[data-art="0"] { background: linear-gradient(180deg, #FFB25E 0%, #FF7F50 45%, #C2417A 70%, #4A1A5C 100%); }
-    .art[data-art="0"]::before { width: 46%; height: 46%; left: 27%; top: 30%; border-radius: 50%; background: #FFE6B8; }
-    .art[data-art="0"]::after { inset: 58% -10% -10%; background: radial-gradient(120% 90% at 30% 0, #7B2A6A 49%, transparent 51%), #4A1A5C; }
-    .art[data-art="1"] { background: linear-gradient(200deg, #9BE3F0 0%, #3C86C9 50%, #1B2556 100%); }
+    .art[data-art="0"] { background: linear-gradient(180deg, #A9BDFF 0%, #6274DE 52%, #2B2B6E 100%); }
+    .art[data-art="0"]::before { width: 30%; height: 30%; right: 18%; top: 16%; border-radius: 50%; background: #F2F4FF; }
+    .art[data-art="0"]::after { inset: 62% -10% -10%; background: radial-gradient(120% 90% at 30% 0, #3B3A8A 49%, transparent 51%), #1F1E56; }
+    .art[data-art="1"] { background: linear-gradient(200deg, #B5EEF1 0%, #3EA6BB 50%, #133A5C 100%); }
     .art[data-art="1"]::before { width: 70%; height: 70%; left: -10%; bottom: -20%; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
-    .art[data-art="1"]::after { width: 30%; height: 30%; right: 16%; top: 16%; border-radius: 50%; background: #EAF8FB; }
-    .art[data-art="2"] { background: radial-gradient(circle at 70% 30%, #FFE08A 0 16%, transparent 17%), linear-gradient(160deg, #E0574F, #9A1E50 70%, #4C0B33); }
-    .art[data-art="2"]::before { width: 30%; height: 44%; left: 18%; top: 34%; border-radius: 40% 40% 30% 30%; background: #FFC24D; }
+    .art[data-art="1"]::after { width: 28%; height: 28%; right: 16%; top: 16%; border-radius: 50%; background: #EAF9FB; }
+    .art[data-art="2"] { background: linear-gradient(160deg, #D5EEC9 0%, #6DB37A 50%, #1F472D 100%); }
+    .art[data-art="2"]::before { width: 46%; height: 26%; left: 24%; top: 38%; border-radius: 50%; background: #F0FAEA; transform: rotate(-32deg); }
     .bars { display: flex; align-items: center; gap: 2.5px; height: 15px; }
-    .bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--tint, #FF7AA2); animation: bounce 0.9s ease-in-out infinite alternate; }
+    .bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--tint, #9DB2FF); animation: bounce 0.9s ease-in-out infinite alternate; }
     .bars i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
     .bars i:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.6s; }
     .bars i:nth-child(4) { animation-duration: 0.8s; animation-delay: -0.15s; }
     .paused .bars i { animation-play-state: paused; transform: scaleY(0.25); }
     @keyframes bounce { 0% { transform: scaleY(0.25); } 100% { transform: scaleY(1); } }
 
-    /* Features: plain text columns with hairlines */
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 48px; }
-    .grid > div { border-top: 1px solid var(--line); padding-top: 22px; }
-    .grid h3 { margin-bottom: 10px; }
-    .grid p { color: var(--muted); font-size: 16px; line-height: 1.55; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; gap: 36px; } }
+    /* Sections */
+    section { padding: 120px 0 0; }
+    .head { max-width: 640px; margin-bottom: 40px; }
+    .head h2 { margin-bottom: 14px; }
 
-    .band { background: var(--bg-2); }
-    .photo { display: block; border-radius: 18px; overflow: hidden; margin-bottom: 72px; }
+    /* Feature cards */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--card); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+    .card.wide { grid-column: span 2; }
+    .card h3 { font-size: 19px; }
+    .card p { color: var(--text-2); font-size: 15.5px; line-height: 1.55; }
+    .card .visual { margin-top: auto; padding-top: 22px; display: flex; justify-content: center; align-items: flex-end; min-height: 170px; }
+    @media (max-width: 860px) { .cards { grid-template-columns: 1fr 1fr; } .card.wide { grid-column: span 2; } }
+    @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } .card.wide { grid-column: auto; } }
 
-    /* Spec sheet */
-    .specs { margin: 0; border-top: 1px solid var(--line); }
-    .specs .row { display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-    .specs dt { font-weight: 600; font-size: 16px; }
-    .specs dd { margin: 0; color: var(--muted); font-size: 16px; }
-    .specs dd strong { color: var(--fg); font-weight: 500; }
-    .specs dd ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .specs code { font-size: 13px; color: var(--faint); margin-left: 8px; }
-    @media (max-width: 680px) { .specs .row { grid-template-columns: 1fr; gap: 6px; } .specs code { display: block; margin: 2px 0 0; } }
+    .mini { background: #000; color: #fff; }
+    .mini.player-card { width: min(380px, 100%); border-radius: 26px; padding: 14px 26px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .mini.pill { position: relative; width: 236px; height: 32px; border-radius: 0 0 11px 11px; display: flex; align-items: center; justify-content: space-between; padding: 0 11px; }
+    .mini.pill .art.small { width: 21px; height: 21px; }
+    .edge { width: 100%; max-width: 320px; }
+    .edge .menu { position: relative; height: 92px; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #E4ECF5, #CFDCEB); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+    .edge .menu::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 22px; background: rgba(255, 255, 255, 0.55); }
+    .edge .mini.pill { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 26px; border-radius: 0 0 9px 9px; padding: 0 9px; }
+    .edge .mini.pill .art.small { width: 17px; height: 17px; border-radius: 4px; }
+    .edge .bars { height: 12px; }
 
-    /* Settings */
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
-    .shot { max-width: 400px; margin: 0 auto; max-height: 600px; overflow: hidden;
-            -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
-    .plain { list-style: none; margin: 36px 0 0; padding: 0; border-top: 1px solid var(--line); }
-    .plain li { padding: 15px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; font-size: 16px; font-weight: 500; }
-    .plain li span { color: var(--muted); text-align: right; font-weight: 400; }
-    @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 56px; } }
+    .diagram { width: 100%; max-width: 300px; height: auto; }
+    .sliders { width: 100%; max-width: 300px; display: grid; gap: 12px; }
+    .slider { background: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 0 0 1px var(--line); font-size: 14px; }
+    .slider div { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .slider span { color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .slider .track { height: 4px; border-radius: 2px; background: #E6E5E2; position: relative; margin: 0; display: block; }
+    .slider .track::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 2px; background: #191919; }
+    .slider .track::after { content: ""; position: absolute; top: 50%; left: var(--v); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(0, 0, 0, 0.15); }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .presets b { font-weight: 500; font-size: 13px; padding: 4px 9px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .presets b.on { background: #191919; color: #fff; box-shadow: none; }
 
-    /* Statement */
-    .statement { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; max-width: 900px; }
-    .statement span { color: var(--dark-muted); }
-    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 80px; }
-    .facts > div { border-top: 1px solid var(--dark-line); padding-top: 22px; }
-    .facts h3 { margin-bottom: 10px; color: var(--dark-fg); }
-    .facts p { color: var(--dark-muted); font-size: 16px; }
-    .facts code { color: var(--dark-fg); font-size: 13px; word-break: break-word; }
-    @media (max-width: 860px) { .facts { grid-template-columns: 1fr; gap: 36px; } }
+    /* Numbers */
+    .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .numbers div { border-left: 2px solid var(--text); padding: 2px 0 2px 18px; }
+    .numbers strong { display: block; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.03em; }
+    .numbers span { color: var(--text-2); font-size: 15px; }
+    @media (max-width: 700px) { .numbers { grid-template-columns: 1fr; gap: 20px; } }
+
+    /* Table, like a database view */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font-weight: 500; font-size: 14px; color: var(--text-3); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th + th, td + td { border-left: 1px solid var(--line); }
+    td:first-child { font-weight: 500; }
+    td code { font-size: 13px; color: var(--text-2); }
+    tbody tr:hover td { background: rgba(55, 53, 47, 0.03); }
+
+    .callout { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 8px; padding: 16px 18px; margin-top: 24px; font-size: 15.5px; color: var(--text); }
+    .callout svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+
+    /* Three columns */
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .cols .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--card); display: grid; place-items: center; margin-bottom: 16px; }
+    .cols .ico svg { width: 22px; height: 22px; }
+    .cols h3 { margin-bottom: 6px; }
+    .cols p { color: var(--text-2); font-size: 15.5px; }
+    @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 32px; } }
 
     /* Download */
-    .get { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .get > div { padding: 44px 48px 48px 0; min-width: 0; }
-    .get > div + div { padding: 44px 0 48px 48px; border-left: 1px solid var(--line); }
-    .get h3 { font-size: 22px; margin-bottom: 8px; }
-    .get p { color: var(--muted); font-size: 16px; }
-    .get ol { margin: 22px 0 32px; padding-left: 20px; color: var(--muted); font-size: 15px; display: grid; gap: 6px; }
-    .cmd { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding: 12px 12px 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-    .cmd + .cmd { margin-top: 10px; }
-    .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 13.5px; }
-    .copy { flex: none; border: 0; background: transparent; color: var(--muted); font: 500 13px/1 system-ui, sans-serif; cursor: pointer; padding: 6px 4px; }
-    .copy:hover { color: var(--fg); }
-    .req { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 28px; font-size: 14px; color: var(--muted); }
-    .req strong { color: var(--fg); font-weight: 600; margin-right: 6px; }
+    .get { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .get .card { padding: 32px; }
+    .get ol { margin: 6px 0 22px; padding-left: 20px; color: var(--text-2); font-size: 15.5px; display: grid; gap: 4px; }
+    .get .btn { align-self: flex-start; }
+    .codeblock { position: relative; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); padding: 34px 16px 16px; margin-top: 8px; }
+    .codeblock + .codeblock { margin-top: 10px; }
+    .codeblock .lang { position: absolute; top: 9px; left: 16px; font-size: 12px; color: var(--text-3); }
+    .codeblock pre { margin: 0; font-size: 14px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+    .copy { position: absolute; top: 6px; right: 6px; border: 0; background: transparent; color: var(--text-3); font: 500 12.5px/1 system-ui, sans-serif;
+            padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    .copy:hover { background: var(--hover); color: var(--text); }
+    .needs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    @media (max-width: 760px) { .get { grid-template-columns: 1fr; } }
+
+    /* Toggles */
+    .toggles { max-width: 760px; }
+    .toggles details { border-radius: 6px; }
+    .toggles summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 6px;
+                       font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .toggles summary:hover { background: var(--hover); }
+    .toggles summary::-webkit-details-marker { display: none; }
+    .toggles summary svg { width: 12px; height: 12px; flex: none; color: var(--text); transition: transform 0.2s; }
+    .toggles details[open] summary svg { transform: rotate(90deg); }
+    .toggles details p { padding: 2px 6px 16px 34px; color: var(--text-2); font-size: 15.5px; }
+    .toggles code { background: var(--card-2); color: #C4554D; padding: 2px 5px; border-radius: 4px; font-size: 0.88em; }
+
+    .final { text-align: center; padding: 140px 0 0; }
+    .final h2 { margin-bottom: 14px; }
+    .final .sub { margin-bottom: 28px; }
+    .final .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    footer { margin-top: 140px; border-top: 1px solid var(--line); padding: 48px 0 56px; font-size: 14px; }
+    .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+    .foot h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+    .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .foot a { text-decoration: none; color: var(--text-2); }
+    .foot a:hover { color: var(--text); }
+    .foot .brand { margin-bottom: 12px; }
+    .foot .by { color: var(--text-3); }
+    .legal { margin-top: 40px; color: var(--text-3); font-size: 12.5px; max-width: 760px; }
+    @media (max-width: 760px) { .foot { grid-template-columns: 1fr 1fr; } .foot > div:first-child { grid-column: span 2; } }
+
     @media (max-width: 760px) {
-      .get { grid-template-columns: 1fr; }
-      .get > div, .get > div + div { padding: 36px 0; border-left: 0; }
-      .get > div + div { border-top: 1px solid var(--line); }
-    }
-
-    /* Questions */
-    .faq { border-top: 1px solid var(--line); }
-    .faq details { border-bottom: 1px solid var(--line); }
-    .faq summary { list-style: none; cursor: pointer; padding: 24px 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
-                   display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary svg { flex: none; width: 14px; height: 14px; color: var(--muted); transition: transform 0.3s var(--ease); }
-    .faq details[open] summary svg { transform: rotate(180deg); }
-    .faq details p { padding: 0 48px 26px 0; color: var(--muted); font-size: 16px; max-width: 720px; }
-    .faq code { background: var(--bg); padding: 2px 6px; border-radius: 5px; }
-
-    footer { border-top: 1px solid var(--line); padding: 36px 0 56px; font-size: 13px; color: var(--muted); }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; }
-    footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
-    footer a { text-decoration: none; }
-    footer a:hover { color: var(--fg); }
-    footer .legal { flex-basis: 100%; color: var(--faint); font-size: 12px; }
-
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
-    .js .reveal.in { opacity: 1; transform: none; }
-
-    @media (max-width: 760px) {
-      .nav nav a:not(.cta) { display: none; }
-      .hero { padding-top: 64px; }
-      section { padding: 96px 0; }
-      .head { margin-bottom: 44px; }
-      .lid { padding: 18px 12px 0; border-radius: 20px 20px 0 0; }
-      .cam { top: 6px; }
+      .nav nav a.item { display: none; }
+      .hero { padding-top: 56px; }
+      section { padding-top: 96px; }
       .menubar .hide-sm { display: none; }
       .island { --w: 124px; }
       .island[data-state="compact"] { --w: 172px; }
-      .plain li { flex-direction: column; gap: 2px; }
-      .plain li span { text-align: left; }
+      .window .body { padding: 16px 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
-      .js .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -314,11 +329,11 @@
     <div class="wrap">
       <a class="brand" href="#top"><img src="images/icon-256.png" alt="">Notch Island</a>
       <nav aria-label="Main">
-        <a href="#overview">Overview</a>
-        <a href="#macs">Supported Macs</a>
-        <a href="#questions">Questions</a>
-        <a href="https://github.com/sinqanz/notch-island">GitHub</a>
-        <a class="cta" href="#download">Download</a>
+        <a class="item" href="#features">Features</a>
+        <a class="item" href="#macs">Supported Macs</a>
+        <a class="item" href="#questions">Questions</a>
+        <a class="item" href="https://github.com/sinqanz/notch-island">GitHub</a>
+        <a class="btn black" href="#download">Download</a>
       </nav>
     </div>
   </header>
@@ -326,229 +341,313 @@
   <main>
     <div class="hero">
       <div class="wrap">
-        <p class="kicker"><a href="https://github.com/sinqanz/notch-island/releases/latest">Notch Island 2.0.2 · What's new ›</a></p>
+        <a class="announce" href="https://github.com/sinqanz/notch-island/releases/latest"><span class="tag blue">2.0.2</span>Bug fixes and VoiceOver labels →</a>
         <h1>The notch, on every Mac.</h1>
-        <p class="lede">Notch Island adds a MacBook Pro–style notch to Macs that don't have one. Point at it, and it opens into a music player.</p>
-        <div class="actions">
-          <a class="btn" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac <small>Free</small></a>
-          <a class="link" href="https://github.com/sinqanz/notch-island">View the source on GitHub</a>
+        <p class="sub">Notch Island is a small, free app that adds a MacBook Pro–style notch to Macs that don't have one. Point at it, and your music opens.</p>
+        <div class="buttons">
+          <a class="btn black big" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a>
+          <a class="btn gray big" href="https://github.com/sinqanz/notch-island">View on GitHub</a>
         </div>
-        <p class="meta"><span>macOS 13 Ventura or later</span><span>Intel and Apple silicon</span><span>1.7 MB</span></p>
-      </div>
-      <div class="hero-band">
-        <picture class="hero-shot">
-          <source media="(prefers-color-scheme: dark)" srcset="images/site-hero-dark.png">
-          <img src="images/site-hero-light.png" alt="A 13-inch MacBook Pro from 2017 with the Notch Island player open at the top of its screen" width="1840" height="1010">
-        </picture>
-      </div>
-    </div>
+        <p class="small">Free and open source · macOS 13 or later · Intel and Apple silicon</p>
 
-    <section class="dark" id="overview">
-      <div class="wrap">
-        <div class="head center reveal">
-          <h2>Point at it. It opens.</h2>
-          <p class="lede">While music plays, the island shows the cover and a few sound bars. Move the pointer onto it, and it opens into a full player.</p>
-        </div>
-        <div class="closeup reveal" id="screen">
-          <div class="lid">
-            <span class="cam" aria-hidden="true"></span>
-            <div class="display">
-              <div class="menubar" aria-hidden="true">
-                <div class="l"><b>Notch Island</b><span>File</span><span>Edit</span><span class="hide-sm">View</span><span class="hide-sm">Window</span><span class="hide-sm">Help</span></div>
-                <div class="r">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="18.6" r="1.2" fill="currentColor"/></svg>
-                  <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="3"/><rect x="4.5" y="9.5" width="12" height="5" rx="1.2" fill="currentColor" stroke="none"/><path d="M24.5 10.5v3" stroke-linecap="round"/></svg>
-                  <span class="hide-sm" id="clock">Sun 13 Dec 13:29</span>
-                </div>
+        <div class="demo">
+          <div class="screen" id="screen">
+            <div class="menubar" aria-hidden="true">
+              <div class="l"><b>Notes</b><span>File</span><span>Edit</span><span class="hide-sm">Format</span><span class="hide-sm">View</span><span class="hide-sm">Window</span><span class="hide-sm">Help</span></div>
+              <div class="r">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="18.6" r="1.2" fill="currentColor"/></svg>
+                <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="3"/><rect x="4.5" y="9.5" width="12" height="5" rx="1.2" fill="currentColor" stroke="none"/><path d="M24.5 10.5v3" stroke-linecap="round"/></svg>
+                <span class="hide-sm" id="clock">Sun 13 Dec 13:29</span>
               </div>
+            </div>
 
-              <div class="island" id="island" data-state="compact" role="button" tabindex="0" aria-expanded="false" aria-label="Notch Island. Press to open the player.">
-                <div class="compact-row" aria-hidden="true">
-                  <div class="art small" data-art="0"></div>
-                  <div class="bars"><i></i><i></i><i></i><i></i></div>
+            <div class="window" aria-hidden="true">
+              <div class="bar"><i></i><i></i><i></i></div>
+              <div class="body">
+                <h4>Sunday</h4>
+                <ul class="todo">
+                  <li class="done">Call the bike shop</li>
+                  <li>Finish the slides for Monday</li>
+                  <li>Water the plants</li>
+                  <li>Make a playlist for the drive</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="island" id="island" data-state="compact" role="button" tabindex="0" aria-expanded="false" aria-label="Notch Island. Press to open the player.">
+              <div class="compact-row" aria-hidden="true">
+                <div class="art small" data-art="0"></div>
+                <div class="bars"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="player">
+                <div class="ptop">
+                  <div class="app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M18 3.2v11.6a3 3 0 1 1-2-2.8V7.4l-7 1.4v8a3 3 0 1 1-2-2.8V5.6z"/></svg></div>
+                  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="player">
-                  <div class="top">
-                    <div class="app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M18 3.2v11.6a3 3 0 1 1-2-2.8V7.4l-7 1.4v8a3 3 0 1 1-2-2.8V5.6z"/></svg></div>
-                    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="song">
+                  <div class="art big" data-art="0" aria-hidden="true"></div>
+                  <div>
+                    <div class="title" id="title">Blue Hour Drive</div>
+                    <div class="artist" id="artist">Nova Lane</div>
                   </div>
-                  <div class="song">
-                    <div class="art big" data-art="0" aria-hidden="true"></div>
-                    <div>
-                      <div class="title" id="title">Golden Hour Drive</div>
-                      <div class="artist" id="artist">Nova Lane</div>
-                    </div>
-                  </div>
-                  <div class="progress">
-                    <span class="t" id="elapsed">1:23</span>
-                    <div class="bar" id="bar" role="slider" tabindex="-1" aria-label="Position" aria-valuemin="0" aria-valuemax="214" aria-valuenow="83"><i><b id="fill"></b></i></div>
-                    <span class="t rest" id="rest">-2:11</span>
-                  </div>
-                  <div class="controls">
-                    <button class="skip" type="button" id="prev" tabindex="-1" aria-label="Previous Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6.5v11L3.5 12zM20.5 6.5v11L13 12z"/></svg></button>
-                    <button class="play" type="button" id="play" tabindex="-1" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"></svg></button>
-                    <button class="skip" type="button" id="next" tabindex="-1" aria-label="Next Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6.5v11l7.5-5.5zM3.5 6.5v11L11 12z"/></svg></button>
-                  </div>
+                </div>
+                <div class="progress">
+                  <span class="t" id="elapsed">1:23</span>
+                  <div class="bar" id="bar" role="slider" tabindex="-1" aria-label="Position" aria-valuemin="0" aria-valuemax="214" aria-valuenow="83"><i><b id="fill"></b></i></div>
+                  <span class="t rest" id="rest">-2:11</span>
+                </div>
+                <div class="controls">
+                  <button class="skip" type="button" id="prev" tabindex="-1" aria-label="Previous Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6.5v11L3.5 12zM20.5 6.5v11L13 12z"/></svg></button>
+                  <button class="play" type="button" id="play" tabindex="-1" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"></svg></button>
+                  <button class="skip" type="button" id="next" tabindex="-1" aria-label="Next Track"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6.5v11l7.5-5.5zM3.5 6.5v11L11 12z"/></svg></button>
                 </div>
               </div>
             </div>
           </div>
+          <p class="hint" id="hint">Point at the notch to try it.</p>
         </div>
-        <p class="hint" id="hint">Point at the notch to try it.</p>
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="head">
+          <h2>Quiet until you need it.</h2>
+          <p class="sub">A notch that looks like the real one, with your music one hover away. Everything else stays out of your way.</p>
+        </div>
+        <div class="cards">
+          <div class="card wide">
+            <h3>Your music, one hover away</h3>
+            <p>Point at the island and it opens: artwork, song and artist, a progress bar you can drag, and play, pause and skip. Works with Music, Spotify and music in your browser.</p>
+            <div class="visual">
+              <div class="mini player-card" aria-hidden="true">
+                <div class="ptop"><div class="app"><svg viewBox="0 0 24 24" fill="#fff"><path d="M18 3.2v11.6a3 3 0 1 1-2-2.8V7.4l-7 1.4v8a3 3 0 1 1-2-2.8V5.6z"/></svg></div><div class="bars" style="--tint:#7CD0E8"><i></i><i></i><i></i><i></i></div></div>
+                <div class="song"><div class="art big" data-art="1"></div><div><div class="title">Night Swim</div><div class="artist">Mira Vale</div></div></div>
+                <div class="progress"><span class="t">2:04</span><div class="bar"><i><b style="width:51%"></b></i></div><span class="t rest">-1:58</span></div>
+                <div class="controls">
+                  <span class="skip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6.5v11L3.5 12zM20.5 6.5v11L13 12z"/></svg></span>
+                  <span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></span>
+                  <span class="skip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6.5v11l7.5-5.5zM3.5 6.5v11L11 12z"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Live while it plays</h3>
+            <p>The closed island shows the cover on one side and sound bars on the other, tinted with its colours.</p>
+            <div class="visual">
+              <div class="edge" aria-hidden="true">
+                <div class="menu"><div class="mini pill"><div class="art small" data-art="2"></div><div class="bars" style="--tint:#8FD19E"><i></i><i></i><i></i><i></i></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>True to size</h3>
+            <p>As big as the notch of a 14-inch MacBook Pro, measured in millimetres, at every resolution.</p>
+            <div class="visual">
+              <svg class="diagram" viewBox="0 0 300 150" fill="none" aria-hidden="true">
+                <path d="M10 30 H96 a9 9 0 0 1 9 9 V82 a14 14 0 0 0 14 14 H181 a14 14 0 0 0 14 -14 V39 a9 9 0 0 1 9 -9 H290" stroke="#191919" stroke-width="2"/>
+                <path d="M105 96 H195 V39 H105Z" fill="#191919"/>
+                <path d="M105 120 H195 M105 114 V126 M195 114 V126" stroke="#91908C" stroke-width="1.5"/>
+                <text x="150" y="141" text-anchor="middle" font-size="13" font-family="system-ui, -apple-system, sans-serif" fill="#5F5E5B">37 mm</text>
+                <path d="M222 30 V96 M216 30 H228 M216 96 H228" stroke="#91908C" stroke-width="1.5"/>
+                <text x="234" y="68" font-size="13" font-family="system-ui, -apple-system, sans-serif" fill="#5F5E5B">6.4 mm</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Yours to shape</h3>
+            <p>Width, height, corners and shoulders, or one of four presets. Every change shows up as you make it.</p>
+            <div class="visual">
+              <div class="sliders" aria-hidden="true">
+                <div class="presets"><b class="on">Real Notch</b><b>Wide</b><b>Medium</b><b>Large</b></div>
+                <div class="slider"><div>Width <span>217 pt</span></div><i class="track" style="--v:28%"></i></div>
+                <div class="slider"><div>Height <span>38 pt</span></div><i class="track" style="--v:9%"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Never in the way</h3>
+            <p>Open it on hover, on click or never. Everywhere else, clicks go straight through to the menu bar. No Dock icon.</p>
+            <div class="visual">
+              <svg class="diagram" viewBox="0 0 300 150" fill="none" aria-hidden="true">
+                <rect x="10" y="22" width="280" height="30" rx="6" fill="#fff" stroke="rgba(55,53,47,0.16)"/>
+                <path d="M110 22 H190 V40 a8 8 0 0 1 -8 8 H118 a8 8 0 0 1 -8 -8Z" fill="#191919"/>
+                <text x="26" y="42" font-size="13" font-weight="600" font-family="system-ui, -apple-system, sans-serif" fill="#191919">File</text>
+                <text x="60" y="42" font-size="13" font-family="system-ui, -apple-system, sans-serif" fill="#191919">Edit</text>
+                <text x="232" y="42" font-size="13" font-family="system-ui, -apple-system, sans-serif" fill="#191919">13:29</text>
+                <path d="M62 64 l0 26 l7 -6 l5 11 l5 -2.5 l-5 -11 l9 -0.5 Z" fill="#fff" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M74 50 C 80 70, 70 100, 60 120" stroke="#91908C" stroke-width="1.5" stroke-dasharray="3 4"/>
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section>
+    <section id="macs">
       <div class="wrap">
-        <div class="head reveal">
-          <h2>Everything a notch should be. Nothing it shouldn't.</h2>
-        </div>
-        <div class="grid">
-          <div class="reveal"><h3>Your music, one hover away</h3><p>Artwork, song and artist, a progress bar you can drag, and play, pause and skip. Works with Music, Spotify and music in your browser.</p></div>
-          <div class="reveal"><h3>Live while it plays</h3><p>The closed island shows the artwork on one side and sound bars on the other, tinted with the colours of the cover.</p></div>
-          <div class="reveal"><h3>Shaped like the real one</h3><p>A flat top that sits flush with the screen edge, soft shoulders that flow into the menu bar, and smooth, continuous corners.</p></div>
-          <div class="reveal"><h3>True to size</h3><p>On Macs without a notch, the island is as big as the notch of a 14-inch MacBook Pro, measured in millimetres, at every resolution.</p></div>
-          <div class="reveal"><h3>Yours to shape</h3><p>Set the width, the height, the corners and the shoulders, or start from one of four presets.</p></div>
-          <div class="reveal"><h3>Never in the way</h3><p>Open it on hover, on click or never. Everywhere else, clicks go straight through to the menu bar. No Dock icon.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="macs">
-      <div class="wrap">
-        <div class="head reveal">
+        <div class="head">
           <h2>Made for the MacBook Pro 2017.</h2>
-          <p class="lede">Right below the camera, flush with the top of the screen. Notch Island works out the size from your display, so it looks right at every resolution.</p>
+          <p class="sub">Fine-tuned on the real machine: right below the camera, flush with the top of the screen, at the size of a real notch.</p>
         </div>
-        <picture class="photo reveal">
-          <source media="(prefers-color-scheme: dark)" srcset="images/macbook-pro-2017-dark.png">
-          <img src="images/macbook-pro-2017-light.png" alt="Close-up of a 2017 MacBook Pro with the open Notch Island player right below the camera" width="1840" height="760" loading="lazy">
-        </picture>
-        <dl class="specs reveal">
-          <div class="row"><dt>Size</dt><dd><strong>37 × 6.4 mm</strong>, the notch of a 14-inch MacBook Pro</dd></div>
-          <div class="row"><dt>On the 13-inch model</dt><dd><strong>186 × 32 pt</strong> at the default resolution, <strong>217 × 38 pt</strong> at More Space</dd></div>
-          <div class="row"><dt>Fine-tuned for</dt><dd><ul>
-            <li><strong>MacBook Pro 13-inch (2017)</strong><code>MacBookPro14,1 · MacBookPro14,2</code></li>
-            <li><strong>MacBook Pro 15-inch (2017)</strong><code>MacBookPro14,3</code></li>
-          </ul></dd></div>
-          <div class="row"><dt>Coming next</dt><dd><ul>
-            <li>MacBook Pro 2018 and 2019</li>
-            <li>MacBook Pro 2020 (Intel)</li>
-            <li>MacBook Air with Retina display (2018–2020)</li>
-          </ul></dd></div>
-          <div class="row"><dt>Every other Mac</dt><dd>Works on any Mac with macOS 13 or later. On a Mac with a real notch, the island takes on its exact size. <a class="link" href="https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml">Ask for your Mac</a></dd></div>
-        </dl>
+        <div class="numbers">
+          <div><strong>37 × 6.4 mm</strong><span>The notch of a 14-inch MacBook Pro</span></div>
+          <div><strong>186 × 32 pt</strong><span>13-inch, default resolution</span></div>
+          <div><strong>217 × 38 pt</strong><span>13-inch, More Space</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 12.5L5.5 3.5 9 12.5M3.3 9.5h4.4M10.5 8.6c.4-.9 1.2-1.3 2.1-1.3 1.2 0 2 .7 2 1.9v3.3M14.6 10.3c-2.3 0-3.9.4-3.9 1.4 0 .6.5 1 1.3 1 1.5 0 2.6-1 2.6-2.4"/></svg>Mac</th>
+                <th><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 5.5h10M3 10.5h10M6.5 2.5l-1 11M10.5 2.5l-1 11"/></svg>Model identifier</th>
+                <th><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M5.6 8.1l1.7 1.7 3.1-3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Status</th>
+                <th><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 13V3M3 3h8l-1.5 3L11 9H3"/></svg>Since</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>MacBook Pro 13-inch (2017)</td><td><code>MacBookPro14,1</code> · <code>MacBookPro14,2</code></td><td><span class="tag green">Fine-tuned</span></td><td>1.0</td></tr>
+              <tr><td>MacBook Pro 15-inch (2017)</td><td><code>MacBookPro14,3</code></td><td><span class="tag green">Fine-tuned</span></td><td>1.0</td></tr>
+              <tr><td>MacBook Pro (2018 and 2019)</td><td>–</td><td><span class="tag blue">Up next</span></td><td>–</td></tr>
+              <tr><td>MacBook Pro (2020, Intel)</td><td>–</td><td><span class="tag blue">Up next</span></td><td>–</td></tr>
+              <tr><td>MacBook Air with Retina display (2018–2020)</td><td>–</td><td><span class="tag blue">Up next</span></td><td>–</td></tr>
+              <tr><td>Any other Mac with macOS 13 or later</td><td>–</td><td><span class="tag gray">Works</span></td><td>1.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+          <div>On a Mac with a real notch, the island takes on its exact size. Want your Mac fine-tuned next? <a class="text-link" href="https://github.com/sinqanz/notch-island/issues/new?template=mac-model.yml">Ask for it on GitHub</a>.</div>
+        </div>
       </div>
     </section>
 
     <section>
-      <div class="wrap split">
-        <div class="shot reveal">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="images/settings-dark.png">
-            <img src="images/settings-light.png" alt="The Notch Island settings window with interaction options, presets, size and corner sliders" width="592" height="1108" loading="lazy">
-          </picture>
-        </div>
-        <div class="reveal">
-          <h2>Make it yours.</h2>
-          <p class="lede" style="margin-top:18px">Open the settings from the notch icon in the menu bar. Every change shows up on the island as you make it.</p>
-          <ul class="plain">
-            <li>Presets <span>Real Notch, Wide, Medium, Large</span></li>
-            <li>Size <span>Width, and height from the top edge down</span></li>
-            <li>Corners <span>Bottom radius and shoulders</span></li>
-            <li>Open island <span>On hover, on click or never</span></li>
-            <li>Music <span>Show while playing, or not</span></li>
-            <li>Also <span>Display, spring animation, Open at Login</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="dark">
       <div class="wrap">
-        <p class="statement reveal">No accounts. No analytics. No network requests. <span>Notch Island runs entirely on your Mac and only saves your settings.</span></p>
-        <div class="facts">
-          <div class="reveal"><h3>The code is public</h3><p>Everything the app does is on GitHub, in about 1,600 lines of Swift.</p></div>
-          <div class="reveal"><h3>Built by GitHub</h3><p>Every release is built by GitHub Actions straight from the code, not on someone's computer.</p></div>
-          <div class="reveal"><h3>Every download can be checked</h3><p>Each release comes with checksums and a build attestation: <code>gh attestation verify NotchIsland-macos.dmg --repo sinqanz/notch-island</code></p></div>
+        <div class="head">
+          <h2>Private, and open by design.</h2>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></div>
+            <h3>Nothing leaves your Mac</h3>
+            <p>No accounts, no analytics and no network requests. The only thing Notch Island saves is your settings.</p>
+          </div>
+          <div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+            <h3>The code is public</h3>
+            <p>Everything the app does is on GitHub, in about 1,600 lines of Swift. Read it, build it yourself, or help out.</p>
+          </div>
+          <div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+            <h3>Every download can be checked</h3>
+            <p>Releases are built by GitHub Actions straight from the code, with checksums and a build attestation you can verify.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="download">
       <div class="wrap">
-        <div class="head reveal">
+        <div class="head">
           <h2>Get Notch Island.</h2>
-          <p class="lede">Free and open source, under the Apache License 2.0.</p>
+          <p class="sub">Free, for any Mac with macOS 13 Ventura or later.</p>
         </div>
-        <div class="get reveal">
-          <div>
+        <div class="get">
+          <div class="card">
             <h3>Download</h3>
-            <p>One disk image for Intel and Apple silicon.</p>
             <ol>
               <li>Open the disk image and drag Notch Island into Applications.</li>
               <li>Open it once and close the warning.</li>
               <li>In System Settings › Privacy &amp; Security, click Open Anyway.</li>
             </ol>
-            <a class="btn" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a>
+            <a class="btn black big" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a>
+            <div class="needs"><span class="tag gray">Version 2.0.2</span><span class="tag gray">1.7 MB</span><span class="tag gray">Intel and Apple silicon</span></div>
           </div>
-          <div>
+          <div class="card">
             <h3>Homebrew</h3>
             <p>Install and update from Terminal.</p>
-            <div class="cmd"><code>brew install --cask sinqanz/tap/notch-island</code><button class="copy" type="button" data-copy="brew install --cask sinqanz/tap/notch-island">Copy</button></div>
-            <div class="cmd"><code>brew upgrade --cask notch-island</code><button class="copy" type="button" data-copy="brew upgrade --cask notch-island">Copy</button></div>
-            <p style="margin-top:22px;font-size:15px">The first time you open it, macOS asks you to confirm in Privacy &amp; Security, just like the download.</p>
+            <div class="codeblock"><span class="lang">Shell</span><button class="copy" type="button" data-copy="brew install --cask sinqanz/tap/notch-island">Copy</button><pre>brew install --cask sinqanz/tap/notch-island</pre></div>
+            <div class="codeblock"><span class="lang">Shell</span><button class="copy" type="button" data-copy="brew upgrade --cask notch-island">Copy</button><pre>brew upgrade --cask notch-island</pre></div>
           </div>
-        </div>
-        <div class="req reveal">
-          <span><strong>Requires</strong>macOS 13 Ventura or later</span>
-          <span><strong>Runs on</strong>Intel and Apple silicon</span>
-          <span><strong>Version</strong>2.0.2 · <a class="link" href="https://github.com/sinqanz/notch-island/blob/main/CHANGELOG.md">Release notes</a></span>
         </div>
       </div>
     </section>
 
-    <section class="band" id="questions">
-      <div class="wrap narrow">
-        <div class="head reveal">
+    <section id="questions">
+      <div class="wrap">
+        <div class="head">
           <h2>Questions</h2>
         </div>
-        <div class="faq reveal">
+        <div class="toggles">
           <details>
-            <summary>Why does macOS show a warning?<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg></summary>
-            <p>Notch Island isn't signed with a paid Apple developer certificate yet. Instead, the code is public, every release is built by GitHub Actions, and each download comes with checksums and a build attestation you can verify.</p>
+            <summary><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 1.8l5.6 4.2-5.6 4.2z"/></svg>Why does macOS show a warning?</summary>
+            <p>Notch Island isn't signed with a paid Apple developer certificate yet. Instead, the code is public, every release is built by GitHub Actions, and you can check each download with <code>gh attestation verify NotchIsland-macos.dmg --repo sinqanz/notch-island</code>.</p>
           </details>
           <details>
-            <summary>Which music apps does it work with?<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg></summary>
+            <summary><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 1.8l5.6 4.2-5.6 4.2z"/></svg>Which music apps does it work with?</summary>
             <p>On macOS 13 to 15.3, whatever Control Center shows under Now Playing: Music, Spotify, music in your browser and more. On macOS 15.4 and later, Apple no longer shares that with other apps, so Notch Island asks Music and Spotify directly, and macOS asks you once for permission.</p>
           </details>
           <details>
-            <summary>My Mac already has a notch. Does it work there too?<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg></summary>
+            <summary><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 1.8l5.6 4.2-5.6 4.2z"/></svg>My Mac already has a notch. Does it work there too?</summary>
             <p>Yes. On a Mac with a real notch, the island takes on its exact size and adds the music player.</p>
           </details>
           <details>
-            <summary>How do I update or quit it?<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg></summary>
+            <summary><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 1.8l5.6 4.2-5.6 4.2z"/></svg>How do I update or quit it?</summary>
             <p>With Homebrew, run <code>brew upgrade --cask notch-island</code>. Otherwise, quit Notch Island from its icon in the menu bar, download the new version and drag it into Applications. Your settings stay as they are.</p>
           </details>
           <details>
-            <summary>Something else?<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg></summary>
-            <p>Ask in <a class="link" href="https://github.com/sinqanz/notch-island/discussions">GitHub Discussions</a> or <a class="link" href="https://github.com/sinqanz/notch-island/issues">report a problem</a>.</p>
+            <summary><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.5 1.8l5.6 4.2-5.6 4.2z"/></svg>Something else?</summary>
+            <p>Ask in <a class="text-link" href="https://github.com/sinqanz/notch-island/discussions">GitHub Discussions</a> or <a class="text-link" href="https://github.com/sinqanz/notch-island/issues">report a problem</a>.</p>
           </details>
         </div>
       </div>
     </section>
+
+    <div class="final">
+      <div class="wrap">
+        <h2>Give your Mac a notch.</h2>
+        <p class="sub">Free, and it takes about a minute.</p>
+        <div class="buttons">
+          <a class="btn black big" href="https://github.com/sinqanz/notch-island/releases/latest/download/NotchIsland-macos.dmg">Download for Mac</a>
+          <a class="btn gray big" href="https://github.com/sinqanz/notch-island">View on GitHub</a>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>Notch Island by <a href="https://github.com/sinqanz">Sinqanz</a></span>
-      <nav aria-label="Footer">
-        <a href="https://github.com/sinqanz/notch-island">GitHub</a>
-        <a href="https://github.com/sinqanz/notch-island/releases">Releases</a>
-        <a href="https://github.com/sinqanz/notch-island/blob/main/CHANGELOG.md">Release notes</a>
-        <a href="https://github.com/sinqanz/notch-island/blob/main/LICENSE">License</a>
-      </nav>
-      <p class="legal">Mac, MacBook Pro and Dynamic Island are trademarks of Apple Inc. Notch Island is an independent project and isn't affiliated with or endorsed by Apple. The songs in the demo are made up.</p>
+      <div class="foot">
+        <div>
+          <a class="brand" href="#top"><img src="images/icon-256.png" alt="">Notch Island</a>
+          <p class="by">Made by <a href="https://github.com/sinqanz">Sinqanz</a></p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#download">Download</a></li>
+            <li><a href="#macs">Supported Macs</a></li>
+            <li><a href="https://github.com/sinqanz/notch-island/blob/main/CHANGELOG.md">Release notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/sinqanz/notch-island">GitHub</a></li>
+            <li><a href="https://github.com/sinqanz/notch-island/discussions">Discussions</a></li>
+            <li><a href="https://github.com/sinqanz/notch-island/issues">Report a problem</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="https://github.com/sinqanz/notch-island/blob/main/LICENSE">Apache License 2.0</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">Mac, MacBook Pro and Dynamic Island are trademarks of Apple Inc. Notch Island is an independent project and isn't affiliated with or endorsed by Apple. The songs on this page are made up.</p>
     </div>
   </footer>
 
@@ -565,11 +664,6 @@
     const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
     if (matchMedia("(hover: none)").matches) document.getElementById("hint").textContent = "Tap the notch to try it.";
 
     const clock = document.getElementById("clock");
@@ -582,9 +676,9 @@
 
     // The island, as in the app: closed, compact while music plays, expanded on hover or tap.
     const songs = [
-      { title: "Golden Hour Drive", artist: "Nova Lane", duration: 214, tint: "#FF7AA2" },
-      { title: "Night Swim", artist: "Mira Vale", duration: 242, tint: "#7CC4E8" },
-      { title: "Paper Lanterns", artist: "The Low Tides", duration: 191, tint: "#FFB54D" },
+      { title: "Blue Hour Drive", artist: "Nova Lane", duration: 214, tint: "#9DB2FF" },
+      { title: "Night Swim", artist: "Mira Vale", duration: 242, tint: "#7CD0E8" },
+      { title: "Moss and Stone", artist: "The Low Tides", duration: 191, tint: "#8FD19E" },
     ];
     const $ = (id) => document.getElementById(id);
     const island = $("island");
@@ -675,7 +769,7 @@
         if (touched) return;
         setExpanded(true);
         setTimeout(() => { if (!touched) setExpanded(false); }, 2600);
-      }, 900);
+      }, 1200);
     }, { threshold: 0.6 });
     peek.observe($("screen"));
 
