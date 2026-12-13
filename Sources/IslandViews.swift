@@ -126,14 +126,18 @@ private struct ExpandedPlayer: View {
                 }
 
                 HStack(spacing: 28) {
+                    // VoiceOver would otherwise read out the symbol names, like "backward.fill".
                     Button { player.send(.previous) } label: { Image(systemName: "backward.fill") }
                         .buttonStyle(IslandButtonStyle(size: 19))
+                        .accessibilityLabel("Previous Track")
                     Button { player.send(.togglePlayPause) } label: {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     }
                     .buttonStyle(IslandButtonStyle(size: 27))
+                    .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
                     Button { player.send(.next) } label: { Image(systemName: "forward.fill") }
                         .buttonStyle(IslandButtonStyle(size: 19))
+                        .accessibilityLabel("Next Track")
                 }
                 .disabled(!player.hasSession)
             }
@@ -253,6 +257,9 @@ private struct ProgressRow: View {
             .font(.system(size: 11, weight: .medium).monospacedDigit())
             .foregroundColor(.white.opacity(0.55))
             .animation(.easeOut(duration: 0.15), value: scrub == nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Position")
+            .accessibilityValue("\(Self.format(elapsed)) of \(Self.format(duration))")
         }
     }
 
