@@ -2,6 +2,20 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
+## 2.1 – 2026-12-13
+
+### New
+
+- **Keyboard shortcut.** Control-Option-N opens and closes the island from any app. It stays open until you press it again, click somewhere else or move the pointer over it and away. You can switch it off in the settings.
+- **Open the music app from the cover.** Click the cover in the player to bring Music, Spotify or your browser to the front.
+- **Reset to Defaults.** A button in the settings puts everything back to how it was on the first launch.
+- **Version and links in the settings.** The bottom of the settings shows the version and links to the website, the release notes and the bug report form.
+
+### Improved
+
+- With Reduce Motion turned on in the macOS accessibility settings, the island opens with a short fade instead of the spring.
+- Bug reports on GitHub now have their own form.
+
 ## 2.0.2 – 2026-12-13
 
 ### Fixed
