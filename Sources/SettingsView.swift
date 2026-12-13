@@ -89,6 +89,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        // Open at Login can also be changed in System Settings, so check again whenever the window comes back.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            loginEnabled = SMAppService.mainApp.status == .enabled
+        }
         .frame(width: 480)
         // Never taller than the screen: below that the form scrolls instead of disappearing behind the Dock.
         .frame(maxHeight: Self.maxHeight)
