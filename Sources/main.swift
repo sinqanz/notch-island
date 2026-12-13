@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 import Combine
 
@@ -10,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private var visibleItem: NSMenuItem?
+    private var openItem: NSMenuItem?
+    private var hotKey: HotKey?
+    private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
@@ -18,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         content.sizingOptions = []
         island = IslandController(settings: settings, model: model, content: content)
         installStatusItem()
+        settings.$shortcut.sink { [weak self] on in self?.setShortcut(on) }.store(in: &cancellables)
         if settings.isFirstLaunch { openSettings() }
     }
 
@@ -39,6 +44,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         visible.target = self
         menu.addItem(visible)
         visibleItem = visible
+        let open = NSMenuItem(title: "Open Island", action: #selector(toggleOpen), keyEquivalent: "")
+        open.target = self
+        menu.addItem(open)
+        openItem = open
 
         let presetsItem = NSMenuItem(title: "Preset", action: nil, keyEquivalent: "")
         let presets = NSMenu()
@@ -64,9 +73,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         visibleItem?.state = settings.isVisible ? .on : .off
+        openItem?.isHidden = !settings.isVisible || settings.openMode == .never
+        // Show the shortcut next to the item while it's on.
+        openItem?.keyEquivalent = settings.shortcut && !settings.shortcutTaken ? "n" : ""
+        openItem?.keyEquivalentModifierMask = [.control, .option]
     }
 
     @objc private func toggleVisible() { settings.isVisible.toggle() }
+    @objc private func toggleOpen() { island?.toggleFromShortcut() }
+
+    private func setShortcut(_ on: Bool) {
+        guard on != (hotKey != nil) else { return }
+        hotKey = nil
+        guard on else { settings.shortcutTaken = false; return }
+        let key = HotKey(keyCode: kVK_ANSI_N, modifiers: controlKey | optionKey, id: 1) { [weak self] in
+            self?.island?.toggleFromShortcut()
+        }
+        settings.shortcutTaken = !key.isRegistered
+        hotKey = key.isRegistered ? key : nil
+    }
 
     @objc private func applyPreset(_ sender: NSMenuItem) {
         settings.apply(IslandPreset.allCases[sender.tag])

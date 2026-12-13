@@ -51,6 +51,12 @@ struct SettingsView: View {
                     }
                 }
                 Toggle("Show Music While Playing", isOn: $settings.showMusicWhilePlaying)
+                Toggle("Open and Close With ⌃⌥N", isOn: $settings.shortcut)
+                    .disabled(settings.openMode == .never)
+                if settings.shortcut && settings.shortcutTaken {
+                    Text("Another app already uses Control-Option-N, so it can't be used here.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
 
             Section("Presets") {

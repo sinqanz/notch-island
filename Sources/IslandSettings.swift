@@ -55,13 +55,17 @@ final class IslandSettings: ObservableObject {
     @Published var screenName: String { didSet { defaults.set(screenName, forKey: Keys.screen) } }
     @Published var openMode: OpenMode { didSet { defaults.set(openMode.rawValue, forKey: Keys.openMode) } }
     @Published var showMusicWhilePlaying: Bool { didSet { defaults.set(showMusicWhilePlaying, forKey: Keys.music) } }
+    /// Control-Option-N opens and closes the island from any app.
+    @Published var shortcut: Bool { didSet { defaults.set(shortcut, forKey: Keys.shortcut) } }
+    /// True when another app already uses Control-Option-N. Not saved.
+    @Published var shortcutTaken = false
 
     let isFirstLaunch: Bool
 
     private enum Keys {
         static let visible = "isVisible", width = "width", height = "height"
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
-        static let openMode = "openMode", music = "showMusicWhilePlaying"
+        static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -76,6 +80,7 @@ final class IslandSettings: ObservableObject {
         topRadius = d.object(forKey: Keys.top) as? Double ?? 5
         openMode = d.string(forKey: Keys.openMode).flatMap(OpenMode.init(rawValue:)) ?? .hover
         showMusicWhilePlaying = d.object(forKey: Keys.music) as? Bool ?? true
+        shortcut = d.object(forKey: Keys.shortcut) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -92,6 +97,7 @@ final class IslandSettings: ObservableObject {
         screenName = ""
         openMode = .hover
         showMusicWhilePlaying = true
+        shortcut = true
         apply(.notch)
     }
 
