@@ -85,6 +85,16 @@ final class IslandSettings: ObservableObject {
         return screens.first(where: { $0.isBuiltIn }) ?? NSScreen.main ?? screens.first
     }
 
+    /// Puts every setting back to how it was on the first launch. Open at Login belongs to macOS and stays as it is.
+    func resetToDefaults() {
+        isVisible = true
+        springAnimation = true
+        screenName = ""
+        openMode = .hover
+        showMusicWhilePlaying = true
+        apply(.notch)
+    }
+
     func apply(_ preset: IslandPreset) {
         let base = resolvedScreen?.naturalNotchSize ?? CGSize(width: 200, height: 33)
         let v = preset.values(base: base)
