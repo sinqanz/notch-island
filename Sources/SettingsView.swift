@@ -87,6 +87,20 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Notch Island \(Self.version)").font(.system(size: 13, weight: .semibold))
+                        Text("Free and open source").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Link("Website", destination: URL(string: "https://sinqanz.github.io/notch-island/")!)
+                    Link("What's New", destination: URL(string: "https://github.com/sinqanz/notch-island/blob/main/CHANGELOG.md")!)
+                    Link("Report a Bug", destination: URL(string: "https://github.com/sinqanz/notch-island/issues/new?template=bug-report.yml")!)
+                }
+                .font(.system(size: 13))
+            }
         }
         .formStyle(.grouped)
         // Open at Login can also be changed in System Settings, so check again whenever the window comes back.
@@ -97,6 +111,11 @@ struct SettingsView: View {
         // Never taller than the screen: below that the form scrolls instead of disappearing behind the Dock.
         .frame(maxHeight: Self.maxHeight)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The version from the app's Info.plist, like "2.0.2".
+    private static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     /// The room left on the screen for the window, minus its title bar and a little margin.
