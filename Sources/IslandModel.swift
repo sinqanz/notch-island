@@ -31,7 +31,8 @@ final class IslandModel: ObservableObject {
 
     var state: IslandState {
         if isExpanded { return .expanded }
-        if settings.showMusicWhilePlaying, player.isPlaying, player.hasSession { return .compact }
+        // Below 20 points there's no room for the artwork, so a very low island stays plain.
+        if settings.showMusicWhilePlaying, player.isPlaying, player.hasSession, band >= 20 { return .compact }
         return .closed
     }
 
