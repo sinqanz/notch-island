@@ -223,8 +223,10 @@ private struct ProgressRow: View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let duration = max(player.duration, 1)
             let elapsed = scrub ?? player.elapsed(at: context.date)
+            // Podcasts and long mixes show hours too, which needs more room.
+            let long = duration >= 3600
             HStack(spacing: 10) {
-                Text(Self.format(elapsed)).frame(width: 42, alignment: .trailing)
+                Text(Self.format(elapsed)).frame(width: long ? 54 : 42, alignment: .trailing)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.22))
@@ -246,7 +248,7 @@ private struct ProgressRow: View {
                     )
                 }
                 .frame(height: 14)
-                Text("-" + Self.format(max(duration - elapsed, 0))).frame(width: 46, alignment: .leading)
+                Text("-" + Self.format(max(duration - elapsed, 0))).frame(width: long ? 58 : 46, alignment: .leading)
             }
             .font(.system(size: 11, weight: .medium).monospacedDigit())
             .foregroundColor(.white.opacity(0.55))
