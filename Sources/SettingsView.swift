@@ -5,6 +5,7 @@ struct SettingsView: View {
     @ObservedObject var settings: IslandSettings
     @State private var loginEnabled = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var confirmReset = false
 
     /// Each display name once. Two identical monitors share a name, and a list with the same entry
     /// twice confuses the picker.
@@ -82,6 +83,11 @@ struct SettingsView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+                HStack {
+                    Text("All Settings")
+                    Spacer()
+                    Button("Reset to Defaults…") { confirmReset = true }
+                }
             } footer: {
                 Text("Point at the island to open the player. Everywhere else, clicks go straight through to the menu bar. You can open these settings any time from the notch icon in the menu bar.")
                     .font(.caption)
@@ -103,6 +109,11 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog("Reset all settings?", isPresented: $confirmReset) {
+            Button("Reset", role: .destructive) { settings.resetToDefaults() }
+        } message: {
+            Text("Size, corners, display and how the island opens go back to how they were when you first opened Notch Island. Open at Login stays as it is.")
+        }
         // Open at Login can also be changed in System Settings, so check again whenever the window comes back.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             loginEnabled = SMAppService.mainApp.status == .enabled
