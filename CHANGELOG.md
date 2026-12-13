@@ -2,6 +2,17 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
+## 2.0.2 – 2026-12-13
+
+### Fixed
+
+- Tracks of an hour or more, like podcasts and long mixes, no longer have their times cut off next to the progress bar.
+- VoiceOver reads the player's buttons as Previous Track, Play or Pause and Next Track instead of their symbol names, and the progress bar as the position in the track.
+- The island no longer redraws every few seconds when nothing has changed, which saves a little energy.
+- Two identical monitors no longer confuse the Display picker.
+- The Open at Login switch shows the right state after changing it in System Settings.
+- A very low island stays a plain notch while music plays instead of showing tiny artwork.
+
 ## 2.0.1 – 2026-12-12
 
 ### Fixed
