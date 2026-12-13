@@ -1,0 +1,59 @@
+name: Report a bug
+description: Something in Notch Island doesn't work the way it should.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting it. The more of this you fill in, the quicker it can be fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      placeholder: |
+        1. Play a song in Spotify
+        2. Point at the island
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Notch Island version
+      description: In Finder, select Notch Island in Applications and choose File › Get Info.
+      placeholder: "2.0.2"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 13.7
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model identifier
+      description: Run `sysctl -n hw.model` in Terminal and paste the result.
+      placeholder: MacBookPro14,1
+  - type: dropdown
+    id: player
+    attributes:
+      label: Is it about music? Which app was playing?
+      options:
+        - It's not about music
+        - Music
+        - Spotify
+        - A web browser
+        - Something else
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or screen recording
+      description: Drag a file in here. A picture of the top of your screen helps a lot.
