@@ -64,6 +64,13 @@ final class NowPlaying: ObservableObject {
         return duration > 0 ? min(max(value, 0), duration) : max(value, 0)
     }
 
+    /// Brings the app that's playing to the front, like tapping the cover on an iPhone.
+    /// Opening it the way the Dock does also works while Notch Island itself stays in the background.
+    func openApp() {
+        guard let id = appBundleIdentifier, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     func send(_ command: Command) {
         if command == .togglePlayPause, hasSession {
             // Answer the tap right away; the next update confirms it.
@@ -94,6 +101,7 @@ final class NowPlaying: ObservableObject {
         self.timestamp = Date()
         self.isPlaying = true
         if let app, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app) {
+            appBundleIdentifier = app
             appIcon = NSWorkspace.shared.icon(forFile: url.path)
         }
         backend = nil

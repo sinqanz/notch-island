@@ -106,7 +106,14 @@ private struct ExpandedPlayer: View {
 
             VStack(spacing: 12) {
                 HStack(spacing: 14) {
-                    Artwork(image: player.artwork, appIcon: player.appIcon, size: 56, radius: 12)
+                    // Clicking the cover brings the music app to the front.
+                    Button { player.openApp() } label: {
+                        Artwork(image: player.artwork, appIcon: player.appIcon, size: 56, radius: 12)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(player.appBundleIdentifier == nil)
+                    .help("Open the app that's playing")
+                    .accessibilityLabel("Open the app that's playing")
                     VStack(alignment: .leading, spacing: 3) {
                         Text(player.hasSession ? player.title : "Not Playing")
                             .font(.system(size: 15, weight: .semibold))
