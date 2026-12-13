@@ -49,6 +49,9 @@ final class IslandController {
     private var cancellables = Set<AnyCancellable>()
     /// Keeps the island open, for screenshots (`-NIExpanded YES`).
     private let pinnedOpen = UserDefaults.standard.bool(forKey: "NIExpanded")
+    /// Opened with the keyboard shortcut: stays open until the shortcut is pressed again, a click lands
+    /// somewhere else, or the pointer passes over the island and leaves it again.
+    private var heldByShortcut = false
     /// Opens and closes the island on its own every few seconds, for screen recordings (`-NIDemoLoop YES`).
     private let demoLoop = UserDefaults.standard.bool(forKey: "NIDemoLoop")
 
@@ -153,6 +156,11 @@ final class IslandController {
             return
         }
 
+        if heldByShortcut {
+            guard inside else { return }
+            heldByShortcut = false   // from here on it behaves as if the pointer opened it
+        }
+
         switch settings.openMode {
         case .hover:
             inside ? scheduleOpen() : scheduleClose()
@@ -160,6 +168,19 @@ final class IslandController {
             if inside { cancelClose() }
         case .never:
             break
+        }
+    }
+
+    /// The keyboard shortcut: opens the island, or closes it if it's open.
+    func toggleFromShortcut() {
+        guard settings.isVisible, settings.openMode != .never, !demoLoop else { return }
+        if model.isExpanded {
+            collapse()
+        } else {
+            openWork?.cancel()
+            openWork = nil
+            heldByShortcut = true
+            expand()
         }
     }
 
@@ -205,6 +226,7 @@ final class IslandController {
     }
 
     private func collapse() {
+        heldByShortcut = false
         cancelClose()
         pollTimer?.invalidate()
         pollTimer = nil
