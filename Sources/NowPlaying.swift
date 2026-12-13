@@ -104,9 +104,17 @@ final class NowPlaying: ObservableObject {
         if title != s.title { title = s.title }
         if artist != s.artist { artist = s.artist }
         if duration != s.duration { duration = s.duration }
+        // Most updates only confirm what the island already shows. Redraw only when the position
+        // jumped (a seek, a skip) or playback started or stopped.
+        let expected = elapsed(at: s.timestamp)
+        let jumped = abs(expected - s.elapsed) > 0.75
         elapsedAtTimestamp = s.elapsed
         timestamp = s.timestamp
-        if isPlaying != s.isPlaying { isPlaying = s.isPlaying } else { objectWillChange.send() }
+        if isPlaying != s.isPlaying {
+            isPlaying = s.isPlaying
+        } else if jumped {
+            objectWillChange.send()
+        }
 
         if s.artworkData != artworkKey {
             artworkKey = s.artworkData
