@@ -27,6 +27,9 @@ final class IslandModel: ObservableObject {
         self.player = player
         settings.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         player.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
+        // Reduce Motion can be switched while the app runs.
+        NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification)
+            .sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
     }
 
     var state: IslandState {
@@ -37,7 +40,9 @@ final class IslandModel: ObservableObject {
     }
 
     var animation: Animation {
-        settings.springAnimation ? .spring(response: 0.42, dampingFraction: 0.76) : .easeInOut(duration: 0.2)
+        // With Reduce Motion on in System Settings › Accessibility › Display, the island opens without bouncing.
+        let bounce = settings.springAnimation && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        return bounce ? .spring(response: 0.42, dampingFraction: 0.76) : .easeInOut(duration: 0.2)
     }
 
     func setExpanded(_ expanded: Bool) {
