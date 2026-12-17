@@ -122,12 +122,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
-    /// `-NIActivity charging` or `-NIActivity low` shows that live activity every seven seconds, for screenshots and recordings.
+    /// `-NIActivity charging`, `low`, `headphones` or `volume` shows that live activity every seven seconds, for screenshots and recordings.
     private func showDemoActivity() {
         let kind: LiveActivities.Kind
         switch UserDefaults.standard.string(forKey: "NIActivity") {
         case "charging": kind = .power(percent: 80, charging: true)
         case "low": kind = .lowBattery(percent: 20)
+        case "headphones": kind = .headphones(name: "AirPods Pro", symbol: "airpodspro")
+        case "volume": kind = .volume(level: 0.62, muted: false)
         default: return
         }
         Timer.scheduledTimer(withTimeInterval: 7, repeats: true) { [weak self] _ in self?.activities.show(kind, for: 3.5) }.fire()

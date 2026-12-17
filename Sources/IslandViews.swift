@@ -95,6 +95,17 @@ private struct ActivityBanner: View {
                 Spacer(minLength: 12)
                 Text("\(percent) %").foregroundColor(Self.red)
                 BatteryGlyph(level: Double(percent) / 100, color: Self.red, bolt: false)
+            case let .headphones(name, symbol):
+                Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+                Text(name)
+                Spacer(minLength: 12)
+                Text("Connected").foregroundColor(.white.opacity(0.55))
+            case let .volume(level, muted):
+                Image(systemName: muted || level == 0 ? "speaker.slash.fill" : (level < 0.34 ? "speaker.wave.1.fill" : (level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill")))
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 26, alignment: .leading)
+                VolumeBar(level: muted ? 0 : Double(level))
+                    .accessibilityLabel(muted ? "Muted" : "Volume \(Int((level * 100).rounded())) percent")
             }
         }
         .font(.system(size: 13, weight: .semibold).monospacedDigit())
@@ -103,6 +114,22 @@ private struct ActivityBanner: View {
         .padding(.horizontal, model.shoulder + 16)
         .frame(width: model.size(for: .activity).width, height: model.band)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A slim white bar, filled as far as the volume goes.
+private struct VolumeBar: View {
+    let level: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.2))
+                Capsule().fill(Color.white).frame(width: geo.size.width * min(max(level, 0), 1))
+            }
+        }
+        .frame(height: 6)
+        .animation(.spring(response: 0.25, dampingFraction: 0.9), value: level)
     }
 }
 

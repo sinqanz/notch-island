@@ -92,10 +92,12 @@ struct SettingsView: View {
 
             Section {
                 Toggle("Battery and Charging", isOn: $settings.batteryActivity)
+                Toggle("Headphones", isOn: $settings.headphonesActivity)
+                Toggle("Volume", isOn: $settings.volumeActivity)
             } header: {
                 Text("Live Activities")
             } footer: {
-                Text("The island stretches out for a moment when you plug in your Mac, and warns you when the battery drops to 20 and 10 percent.")
+                Text("The island stretches out for a moment when you plug in your Mac, when the battery drops to 20 and 10 percent, when headphones connect, and when you change the volume.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

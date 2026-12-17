@@ -69,6 +69,10 @@ final class IslandSettings: ObservableObject {
 
     /// Live activity: a moment on the island when the Mac is plugged in or its battery runs low.
     @Published var batteryActivity: Bool { didSet { defaults.set(batteryActivity, forKey: Keys.batteryActivity) } }
+    /// Live activity: AirPods or other headphones connecting.
+    @Published var headphonesActivity: Bool { didSet { defaults.set(headphonesActivity, forKey: Keys.headphonesActivity) } }
+    /// Live activity: a volume bar when the volume changes.
+    @Published var volumeActivity: Bool { didSet { defaults.set(volumeActivity, forKey: Keys.volumeActivity) } }
 
     /// The welcome with the hello opens once for each new welcome: on the first launch, and again after a big update.
     static let welcome = 4
@@ -82,7 +86,7 @@ final class IslandSettings: ObservableObject {
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
         static let apps = "apps", showApps = "showApps", welcomeSeen = "welcomeSeen"
-        static let batteryActivity = "batteryActivity"
+        static let batteryActivity = "batteryActivity", headphonesActivity = "headphonesActivity", volumeActivity = "volumeActivity"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -102,6 +106,8 @@ final class IslandSettings: ObservableObject {
         showApps = d.object(forKey: Keys.showApps) as? Bool ?? true
         welcomeSeen = d.integer(forKey: Keys.welcomeSeen)
         batteryActivity = d.object(forKey: Keys.batteryActivity) as? Bool ?? true
+        headphonesActivity = d.object(forKey: Keys.headphonesActivity) as? Bool ?? true
+        volumeActivity = d.object(forKey: Keys.volumeActivity) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -121,6 +127,8 @@ final class IslandSettings: ObservableObject {
         shortcut = true
         showApps = true
         batteryActivity = true
+        headphonesActivity = true
+        volumeActivity = true
         apply(.notch)
     }
 

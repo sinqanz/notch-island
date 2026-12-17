@@ -9,6 +9,10 @@ final class LiveActivities: ObservableObject {
         /// Plugged in. `charging` is false when the battery is already full.
         case power(percent: Int, charging: Bool)
         case lowBattery(percent: Int)
+        /// Headphones or another sound device of your own started playing.
+        case headphones(name: String, symbol: String)
+        /// The volume, from 0 to 1.
+        case volume(level: Float, muted: Bool)
     }
 
     struct Banner: Equatable {
@@ -21,6 +25,7 @@ final class LiveActivities: ObservableObject {
     private let settings: IslandSettings
     private var hideWork: DispatchWorkItem?
     private var battery: BatteryMonitor?
+    private var audio: AudioMonitor?
 
     init(settings: IslandSettings) {
         self.settings = settings
@@ -32,6 +37,18 @@ final class LiveActivities: ObservableObject {
         monitor.onChange = { [weak self] old, new in self?.batteryChanged(from: old, to: new) }
         monitor.start()
         battery = monitor
+
+        let audio = AudioMonitor()
+        audio.onOutputChange = { [weak self] output in
+            guard let self, self.settings.headphonesActivity else { return }
+            self.show(.headphones(name: output.name, symbol: output.symbol))
+        }
+        audio.onVolumeChange = { [weak self] level, muted in
+            guard let self, self.settings.volumeActivity else { return }
+            self.show(.volume(level: level, muted: muted), for: 1.6)
+        }
+        audio.start()
+        self.audio = audio
     }
 
     func show(_ kind: Kind, for seconds: Double = 3) {
