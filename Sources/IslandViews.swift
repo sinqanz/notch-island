@@ -111,7 +111,8 @@ private struct ExpandedPlayer: View {
                         Artwork(image: player.artwork, appIcon: player.appIcon, size: 56, radius: 12)
                     }
                     .buttonStyle(.plain)
-                    .disabled(player.appBundleIdentifier == nil)
+                    // Only clickable when the app is known, but never greyed out: it's the cover, not a control.
+                    .allowsHitTesting(player.appBundleIdentifier != nil)
                     .help("Open the app that's playing")
                     .accessibilityLabel("Open the app that's playing")
                     VStack(alignment: .leading, spacing: 3) {
