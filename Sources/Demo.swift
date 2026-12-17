@@ -11,14 +11,15 @@ enum Demo {
                 CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                         blue: CGFloat(hex & 0xFF) / 255, alpha: a)
             }
-            let sky = CGGradient(colorsSpace: space, colors: [color(0xFFC46B), color(0xFF6F61), color(0xB8336A), color(0x3B1B5A)] as CFArray,
-                                 locations: [0, 0.35, 0.7, 1])!
+            // A calm night sky with a moon over dark blue hills.
+            let sky = CGGradient(colorsSpace: space, colors: [color(0xA9BDFF), color(0x6274DE), color(0x3A3A92), color(0x1F1E56)] as CFArray,
+                                 locations: [0, 0.4, 0.72, 1])!
             ctx.drawLinearGradient(sky, start: CGPoint(x: 0, y: rect.maxY), end: .zero, options: [])
-            // Sun
-            ctx.setFillColor(color(0xFFF1C9, 0.95))
-            ctx.fillEllipse(in: CGRect(x: 190, y: 230, width: 220, height: 220))
+            // Moon
+            ctx.setFillColor(color(0xF2F4FF, 0.96))
+            ctx.fillEllipse(in: CGRect(x: 360, y: 380, width: 140, height: 140))
             // Hills
-            for (i, hex) in [UInt32(0x7A2A6E), 0x4A1D5E, 0x2A0F3D].enumerated() {
+            for (i, hex) in [UInt32(0x3B3A8A), 0x2A2970, 0x1A1948].enumerated() {
                 let y = CGFloat(250 - i * 80)
                 let hill = CGMutablePath()
                 hill.move(to: CGPoint(x: 0, y: y))
@@ -35,8 +36,8 @@ enum Demo {
     }
 
     static func fill(_ player: NowPlaying) {
-        player.showDemo(title: "Golden Hour Drive", artist: "Nova Lane", artwork: artwork(),
-                        duration: 214, elapsed: 83, app: nil)
+        player.showDemo(title: "Blue Hour Drive", artist: "Nova Lane", artwork: artwork(),
+                        duration: 214, elapsed: 83, app: "com.apple.Music")
     }
 
     /// Renders the island in each state as PNGs (`NotchIsland --render-island <folder>`).
