@@ -2,14 +2,12 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
-## 2.2 Beta 1 – 2026-12-17
-
-A beta: the new apps in the island are ready to try, and we'd love to hear how they work for you.
+## 2.2 – not released yet
 
 ### New
 
-- **Apps in the island (beta).** Drag an app from the Dock or Finder onto the island and it opens with a drop area. Let go, and the app sits in a row at the bottom of the open island, next to a round add button. Click an app to open it, or right-click it to show it in Finder or remove it. Up to six apps.
-- **Settings › Apps (Beta).** Switch the row of apps on or off, see which apps are in it, remove them, or add them with Add Apps….
+- **Apps in the island.** Drag an app from the Dock or Finder onto the island and it opens with a drop area. Let go, and the app sits in a row at the bottom of the open island, next to a round add button. Click an app to open it, or right-click it to show it in Finder or remove it. Up to six apps.
+- **Settings › Apps.** Switch the row of apps on or off, see which apps are in it, remove them, or add them with Add Apps….
 
 ### Fixed
 

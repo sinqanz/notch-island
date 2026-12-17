@@ -24,7 +24,7 @@ struct IslandRootView: View {
             .clipShape(shape)
             .contentShape(shape)
             .onTapGesture { model.tapped() }
-            // Apps dragged onto the island land in its row of apps (Beta). Not while rendering screenshots,
+            // Apps dragged onto the island land in its row of apps. Not while rendering screenshots,
             // which can't draw a drop target.
             .modifier(AppDropTarget(model: model, isActive: fixedState == nil))
             .shadow(color: .black.opacity(state == .expanded ? 0.3 : 0), radius: 14, x: 0, y: 6)
@@ -168,7 +168,7 @@ private struct ExpandedPlayer: View {
     }
 }
 
-// MARK: - Apps (Beta)
+// MARK: - Apps
 
 /// The row of apps at the bottom of the open island.
 private struct AppShelf: View {
@@ -212,8 +212,6 @@ private struct AppShelf: View {
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.white.opacity(0.75))
                             .lineLimit(1)
-                    } else {
-                        BetaBadge()
                     }
                 }
             }
@@ -271,19 +269,6 @@ private struct DropZone: View {
                         .strokeBorder(Color.white.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 )
         )
-    }
-}
-
-private struct BetaBadge: View {
-    var body: some View {
-        Text("BETA")
-            .font(.system(size: 9.5, weight: .bold))
-            .tracking(0.6)
-            .foregroundColor(.white.opacity(0.6))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2.5)
-            .background(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 1))
-            .accessibilityLabel("Beta")
     }
 }
 
