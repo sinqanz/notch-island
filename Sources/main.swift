@@ -6,7 +6,8 @@ import Combine
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = IslandSettings()
     private lazy var player = NowPlaying()
-    private lazy var model = IslandModel(settings: settings, player: player)
+    private lazy var activities = LiveActivities(settings: settings)
+    private lazy var model = IslandModel(settings: settings, player: player, activities: activities)
     private var island: IslandController?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
@@ -23,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         content.sizingOptions = []
         island = IslandController(settings: settings, model: model, content: content)
         installStatusItem()
+        activities.start()
+        showDemoActivity()
         settings.$shortcut.sink { [weak self] on in self?.setShortcut(on) }.store(in: &cancellables)
         // The welcome opens on the first launch, and once after updating to a version with a new one.
         if settings.welcomeSeen < IslandSettings.welcome { openWelcome() }
@@ -117,6 +120,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// `-NIActivity charging` or `-NIActivity low` shows that live activity every seven seconds, for screenshots and recordings.
+    private func showDemoActivity() {
+        let kind: LiveActivities.Kind
+        switch UserDefaults.standard.string(forKey: "NIActivity") {
+        case "charging": kind = .power(percent: 80, charging: true)
+        case "low": kind = .lowBattery(percent: 20)
+        default: return
+        }
+        Timer.scheduledTimer(withTimeInterval: 7, repeats: true) { [weak self] _ in self?.activities.show(kind, for: 3.5) }.fire()
     }
 
     /// The setup with the hello. `-NIWelcomePage <n>` opens it on page n, for screenshots.

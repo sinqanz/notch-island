@@ -55,12 +55,16 @@ enum Demo {
         let model = IslandModel(settings: settings, player: player)
 
         // The last one shows the row of apps, with apps that come with every Mac.
-        let renders: [(String, IslandState, [String])] = [
-            ("closed", .closed, []), ("compact", .compact, []), ("expanded", .expanded, []),
-            ("expanded-apps", .expanded, ["com.apple.Safari", "com.apple.mail", "com.apple.iCal", "com.apple.Notes", "com.apple.Photos"]),
+        // Then the live activities.
+        let renders: [(String, IslandState, [String], LiveActivities.Kind?)] = [
+            ("closed", .closed, [], nil), ("compact", .compact, [], nil), ("expanded", .expanded, [], nil),
+            ("expanded-apps", .expanded, ["com.apple.Safari", "com.apple.mail", "com.apple.iCal", "com.apple.Notes", "com.apple.Photos"], nil),
+            ("activity-charging", .activity, [], .power(percent: 80, charging: true)),
+            ("activity-low-battery", .activity, [], .lowBattery(percent: 20)),
         ]
-        for (name, state, apps) in renders {
+        for (name, state, apps, activity) in renders {
             settings.apps = apps
+            if let activity { model.activities.show(activity, for: 60) } else { model.activities.dismiss() }
             let size = model.size(for: state)
             let view = IslandRootView(model: model, fixedState: state)
                 .frame(width: size.width + 60, height: size.height + 40)

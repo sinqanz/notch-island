@@ -115,7 +115,8 @@ final class IslandController {
         let sf = screen.frame
         // Leave room for the row of apps, so the island can grow into it while apps are dragged over it.
         let open = model.size(for: .expanded, appRow: settings.showApps), compact = model.size(for: .compact)
-        let w = min(max(open.width, compact.width) + 80, sf.width).rounded()
+        let activity = model.size(for: .activity)
+        let w = min(max(open.width, compact.width, activity.width) + 80, sf.width).rounded()
         let h = min(max(open.height, CGFloat(settings.height)) + 50, sf.height).rounded()
         let frame = NSRect(x: (sf.midX - w / 2).rounded(), y: sf.maxY - h, width: w, height: h)
         if window.frame != frame { window.setFrame(frame, display: true) }

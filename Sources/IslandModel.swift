@@ -9,12 +9,15 @@ enum IslandState: Equatable {
     case compact
     /// Opened by hover or click: the full player.
     case expanded
+    /// A live activity: the island stretches into a wide pill for a moment, like "Charging 80 %".
+    case activity
 }
 
 /// Decides what the island shows and how big it is in each state.
 final class IslandModel: ObservableObject {
     let settings: IslandSettings
     let player: NowPlaying
+    let activities: LiveActivities
 
     @Published private(set) var isExpanded = false
     /// False until the island has popped in after launch.
@@ -28,10 +31,12 @@ final class IslandModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
-    init(settings: IslandSettings, player: NowPlaying) {
+    init(settings: IslandSettings, player: NowPlaying, activities: LiveActivities? = nil) {
         self.settings = settings
         self.player = player
+        self.activities = activities ?? LiveActivities(settings: settings)
         settings.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
+        self.activities.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         player.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         settings.$apps
             .map { $0.compactMap(IslandApp.init(id:)) }
@@ -44,6 +49,7 @@ final class IslandModel: ObservableObject {
 
     var state: IslandState {
         if isExpanded { return .expanded }
+        if activities.banner != nil, band >= 20 { return .activity }
         // Below 20 points there's no room for the artwork, so a very low island stays plain.
         if settings.showMusicWhilePlaying, player.isPlaying, player.hasSession, band >= 20 { return .compact }
         return .closed
@@ -96,6 +102,7 @@ final class IslandModel: ObservableObject {
         switch state {
         case .closed: size = CGSize(width: closedWidth, height: height)
         case .compact: size = CGSize(width: closedWidth + 2 * wing, height: height)
+        case .activity: size = CGSize(width: max(closedWidth + 2 * wing + 110, 400), height: height)
         case .expanded:
             size = CGSize(width: max(460, closedWidth + 2 * wing + 40),
                           height: max(topInset + 168 + (appRow ? Self.appRowHeight : 0), height))

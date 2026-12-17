@@ -56,6 +56,10 @@ private struct IslandContent: View {
                 CompactPlayer(model: model, player: player)
                     .transition(.opacity.combined(with: .scale(scale: 0.85)))
             }
+            if state == .activity, let banner = model.activities.banner {
+                ActivityBanner(model: model, banner: banner)
+                    .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.08)))
+            }
             if state == .expanded {
                 ExpandedPlayer(model: model, player: player)
                     .transition(.asymmetric(
@@ -65,6 +69,69 @@ private struct IslandContent: View {
                     ))
             }
         }
+    }
+}
+
+// MARK: - Live activities
+
+/// The wide pill for a moment: what happened on the left, the detail on the right.
+private struct ActivityBanner: View {
+    @ObservedObject var model: IslandModel
+    let banner: LiveActivities.Banner
+
+    static let green = Color(red: 0.19, green: 0.82, blue: 0.35)
+    static let red = Color(red: 1, green: 0.27, blue: 0.23)
+
+    var body: some View {
+        HStack(spacing: 8) {
+            switch banner.kind {
+            case let .power(percent, charging):
+                Text(charging ? "Charging" : "Connected to Power")
+                Spacer(minLength: 12)
+                Text("\(percent) %").foregroundColor(Self.green)
+                BatteryGlyph(level: Double(percent) / 100, color: Self.green, bolt: charging)
+            case let .lowBattery(percent):
+                Text("Low Battery")
+                Spacer(minLength: 12)
+                Text("\(percent) %").foregroundColor(Self.red)
+                BatteryGlyph(level: Double(percent) / 100, color: Self.red, bolt: false)
+            }
+        }
+        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+        .foregroundColor(.white)
+        .lineLimit(1)
+        .padding(.horizontal, model.shoulder + 16)
+        .frame(width: model.size(for: .activity).width, height: model.band)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A small battery like the one in the menu bar, filled as far as it's charged.
+struct BatteryGlyph: View {
+    let level: Double
+    let color: Color
+    let bolt: Bool
+
+    var body: some View {
+        HStack(spacing: 1.5) {
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.white.opacity(0.35), lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: 2.2, style: .continuous)
+                    .fill(color)
+                    .frame(width: max(3, 21 * min(max(level, 0), 1)))
+                    .padding(2.2)
+                if bolt {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 8, weight: .heavy))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 1)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(width: 27, height: 13)
+            RoundedRectangle(cornerRadius: 1).fill(Color.white.opacity(0.35)).frame(width: 2, height: 5)
+        }
+        .accessibilityHidden(true)
     }
 }
 
