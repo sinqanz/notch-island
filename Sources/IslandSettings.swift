@@ -67,6 +67,9 @@ final class IslandSettings: ObservableObject {
     /// How many apps fit in the row of the open island.
     static let maxApps = 6
 
+    /// Live activity: a moment on the island when the Mac is plugged in or its battery runs low.
+    @Published var batteryActivity: Bool { didSet { defaults.set(batteryActivity, forKey: Keys.batteryActivity) } }
+
     /// The welcome with the hello opens once for each new welcome: on the first launch, and again after a big update.
     static let welcome = 4
     /// The last welcome this Mac has seen; 0 before any.
@@ -79,6 +82,7 @@ final class IslandSettings: ObservableObject {
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
         static let apps = "apps", showApps = "showApps", welcomeSeen = "welcomeSeen"
+        static let batteryActivity = "batteryActivity"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -97,6 +101,7 @@ final class IslandSettings: ObservableObject {
         apps = d.stringArray(forKey: Keys.apps) ?? []
         showApps = d.object(forKey: Keys.showApps) as? Bool ?? true
         welcomeSeen = d.integer(forKey: Keys.welcomeSeen)
+        batteryActivity = d.object(forKey: Keys.batteryActivity) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -115,6 +120,7 @@ final class IslandSettings: ObservableObject {
         showMusicWhilePlaying = true
         shortcut = true
         showApps = true
+        batteryActivity = true
         apply(.notch)
     }
 

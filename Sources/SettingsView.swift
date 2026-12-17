@@ -90,6 +90,16 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section {
+                Toggle("Battery and Charging", isOn: $settings.batteryActivity)
+            } header: {
+                Text("Live Activities")
+            } footer: {
+                Text("The island stretches out for a moment when you plug in your Mac, and warns you when the battery drops to 20 and 10 percent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Presets") {
                 HStack(spacing: 8) {
                     ForEach(IslandPreset.allCases) { preset in
