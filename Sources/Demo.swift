@@ -61,6 +61,8 @@ enum Demo {
             ("expanded-apps", .expanded, ["com.apple.Safari", "com.apple.mail", "com.apple.iCal", "com.apple.Notes", "com.apple.Photos"], nil),
             ("activity-charging", .activity, [], .power(percent: 80, charging: true)),
             ("activity-low-battery", .activity, [], .lowBattery(percent: 20)),
+            ("activity-headphones", .activity, [], .headphones(name: "AirPods Pro", symbol: "airpodspro")),
+            ("activity-volume", .activity, [], .volume(level: 0.62, muted: false)),
         ]
         for (name, state, apps, activity) in renders {
             settings.apps = apps
