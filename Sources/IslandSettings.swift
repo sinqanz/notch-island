@@ -67,13 +67,18 @@ final class IslandSettings: ObservableObject {
     /// How many apps fit in the row of the open island.
     static let maxApps = 6
 
+    /// The welcome with the hello opens once for each new welcome: on the first launch, and again after a big update.
+    static let welcome = 4
+    /// The last welcome this Mac has seen; 0 before any.
+    @Published var welcomeSeen: Int { didSet { defaults.set(welcomeSeen, forKey: Keys.welcomeSeen) } }
+
     let isFirstLaunch: Bool
 
     private enum Keys {
         static let visible = "isVisible", width = "width", height = "height"
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
-        static let apps = "apps", showApps = "showApps"
+        static let apps = "apps", showApps = "showApps", welcomeSeen = "welcomeSeen"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -91,6 +96,7 @@ final class IslandSettings: ObservableObject {
         shortcut = d.object(forKey: Keys.shortcut) as? Bool ?? true
         apps = d.stringArray(forKey: Keys.apps) ?? []
         showApps = d.object(forKey: Keys.showApps) as? Bool ?? true
+        welcomeSeen = d.integer(forKey: Keys.welcomeSeen)
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -128,6 +134,15 @@ final class IslandSettings: ObservableObject {
 
     func removeApp(_ id: String) {
         apps.removeAll { $0 == id }
+    }
+
+    /// The preset the island looks like right now, if any.
+    var matchingPreset: IslandPreset? {
+        let base = resolvedScreen?.naturalNotchSize ?? CGSize(width: 200, height: 33)
+        return IslandPreset.allCases.first { preset in
+            let v = preset.values(base: base)
+            return v.width.rounded() == width && v.height.rounded() == height && v.bottom.rounded() == bottomRadius && v.top.rounded() == topRadius
+        }
     }
 
     func apply(_ preset: IslandPreset) {

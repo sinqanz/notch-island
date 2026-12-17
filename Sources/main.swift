@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var island: IslandController?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
+    private var welcomeWindow: NSWindow?
     private var visibleItem: NSMenuItem?
     private var openItem: NSMenuItem?
     private var hotKey: HotKey?
@@ -23,7 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         island = IslandController(settings: settings, model: model, content: content)
         installStatusItem()
         settings.$shortcut.sink { [weak self] on in self?.setShortcut(on) }.store(in: &cancellables)
-        if settings.isFirstLaunch { openSettings() }
+        // The welcome opens on the first launch, and once after updating to a version with a new one.
+        if settings.welcomeSeen < IslandSettings.welcome { openWelcome() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -61,6 +63,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(presetsItem)
 
         menu.addItem(.separator())
+        let welcome = NSMenuItem(title: "Welcome to Notch Island…", action: #selector(openWelcome), keyEquivalent: "")
+        welcome.target = self
+        menu.addItem(welcome)
         let prefs = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(prefs)
@@ -112,6 +117,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The setup with the hello. `-NIWelcomePage <n>` opens it on page n, for screenshots.
+    @objc func openWelcome() {
+        if welcomeWindow == nil {
+            let page = WelcomePage(rawValue: UserDefaults.standard.integer(forKey: "NIWelcomePage")) ?? .hello
+            let view = WelcomeView(settings: settings, page: page, finish: { [weak self] in self?.welcomeWindow?.close() })
+            let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+            w.styleMask = [.titled, .closable, .fullSizeContentView]
+            w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
+            w.title = "Welcome to Notch Island"
+            w.isMovableByWindowBackground = true
+            w.appearance = NSAppearance(named: .darkAqua)
+            w.backgroundColor = NSColor(white: 0.035, alpha: 1)
+            w.isReleasedWhenClosed = false
+            w.level = NSWindow.Level(rawValue: IslandWindow.islandLevel.rawValue + 1)
+            w.center()
+            // Seen is seen, even when it's closed early. It can always be opened again from the menu.
+            NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.settings.welcomeSeen = IslandSettings.welcome
+                self.welcomeWindow = nil
+            }
+            welcomeWindow = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        welcomeWindow?.makeKeyAndOrderFront(nil)
     }
 
     /// Small icon: a screen outline with a notch at the top.
