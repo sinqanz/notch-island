@@ -100,11 +100,11 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
   </tr>
 </table>
 
-### New in beta: apps in the island
+### Coming in 2.2: apps in the island
 
-<img src="docs/images/apps-beta.png" alt="The open island with the player at the top and a row of app icons below it: Safari, Mail, Calendar, Notes, Photos and a round add button" width="560">
+<img src="docs/images/apps.png" alt="The open island with the player at the top and a row of app icons below it: Safari, Mail, Calendar, Notes, Photos and a round add button" width="560">
 
-Drag an app from the Dock or Finder onto the island, and it lands in a row at the bottom of the open island. Click an app to open it, right-click it to remove it. It's in [Notch Island 2.2 Beta 1](https://github.com/sinqanz/notch-island/releases/tag/v2.2-beta.1); tell us how it works for you in [Discussions](https://github.com/sinqanz/notch-island/discussions) or with a [bug report](https://github.com/sinqanz/notch-island/issues/new?template=bug-report.yml).
+Drag an app from the Dock or Finder onto the island, and it lands in a row at the bottom of the open island. Click an app to open it, right-click it to remove it. Up to six apps fit in the row. It's being tested right now and comes with Notch Island 2.2.
 
 ## Supported Macs
 

@@ -59,9 +59,9 @@ final class IslandSettings: ObservableObject {
     @Published var shortcut: Bool { didSet { defaults.set(shortcut, forKey: Keys.shortcut) } }
     /// True when another app already uses Control-Option-N. Not saved.
     @Published var shortcutTaken = false
-    /// Apps in the island (Beta): bundle identifiers, or paths for apps without one, in the order they were added.
+    /// Apps in the island: bundle identifiers, or paths for apps without one, in the order they were added.
     @Published var apps: [String] { didSet { defaults.set(apps, forKey: Keys.apps) } }
-    /// Shows the row of apps in the open island (Beta).
+    /// Shows the row of apps in the open island.
     @Published var showApps: Bool { didSet { defaults.set(showApps, forKey: Keys.showApps) } }
 
     /// How many apps fit in the row of the open island.

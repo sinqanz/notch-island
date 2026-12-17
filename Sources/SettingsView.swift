@@ -83,18 +83,9 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                HStack(spacing: 6) {
-                    Text("Apps")
-                    Text("BETA")
-                        .font(.system(size: 9, weight: .bold))
-                        .tracking(0.5)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1.5)
-                        .foregroundStyle(Color.accentColor)
-                        .background(Capsule().fill(Color.accentColor.opacity(0.15)))
-                }
+                Text("Apps")
             } footer: {
-                Text("Drag an app from the Dock or Finder onto the island, or add it here. Click an app in the open island to open it, or right-click it to remove it. This is a beta, so tell us how it works for you.")
+                Text("Drag an app from the Dock or Finder onto the island, or add it here. Click an app in the open island to open it, or right-click it to remove it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -170,11 +161,9 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The version from the app's Info.plist, like "2.1", plus "Beta 1" in a beta.
+    /// The version from the app's Info.plist, like "2.2".
     private static var version: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        guard let beta = Bundle.main.object(forInfoDictionaryKey: "NIBetaLabel") as? String else { return version }
-        return "\(version) \(beta)"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     /// The room left on the screen for the window, minus its title bar and a little margin.

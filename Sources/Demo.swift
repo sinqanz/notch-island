@@ -53,7 +53,7 @@ enum Demo {
         fill(player)
         let model = IslandModel(settings: settings, player: player)
 
-        // The last one shows the row of apps (Beta), with apps that come with every Mac.
+        // The last one shows the row of apps, with apps that come with every Mac.
         let renders: [(String, IslandState, [String])] = [
             ("closed", .closed, []), ("compact", .compact, []), ("expanded", .expanded, []),
             ("expanded-apps", .expanded, ["com.apple.Safari", "com.apple.mail", "com.apple.iCal", "com.apple.Notes", "com.apple.Photos"]),

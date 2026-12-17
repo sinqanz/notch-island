@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// An app kept in the island (Beta): dragged onto it or added in the settings.
+/// An app kept in the island: dragged onto it or added in the settings.
 struct IslandApp: Identifiable, Equatable {
     /// What gets saved: the bundle identifier, or the path for the rare app without one.
     let id: String

@@ -19,7 +19,7 @@ final class IslandModel: ObservableObject {
     @Published private(set) var isExpanded = false
     /// False until the island has popped in after launch.
     @Published var appeared = false
-    /// The apps in the island (Beta), looked up once whenever the list changes.
+    /// The apps in the island, looked up once whenever the list changes.
     @Published private(set) var apps: [IslandApp] = []
     /// Apps are being dragged over the island.
     @Published private(set) var dropTargeted = false
@@ -109,7 +109,7 @@ final class IslandModel: ObservableObject {
     }
 }
 
-// MARK: - Apps (Beta)
+// MARK: - Apps
 
 extension IslandModel {
     /// Whether apps can be added by dragging them onto the island right now.
