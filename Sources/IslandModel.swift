@@ -19,6 +19,12 @@ final class IslandModel: ObservableObject {
     @Published private(set) var isExpanded = false
     /// False until the island has popped in after launch.
     @Published var appeared = false
+    /// The apps in the island (Beta), looked up once whenever the list changes.
+    @Published private(set) var apps: [IslandApp] = []
+    /// Apps are being dragged over the island.
+    @Published private(set) var dropTargeted = false
+    /// Set by the controller: opens the island when apps are dragged over it.
+    var onDragOver: (() -> Void)?
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -27,6 +33,10 @@ final class IslandModel: ObservableObject {
         self.player = player
         settings.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         player.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
+        settings.$apps
+            .map { $0.compactMap(IslandApp.init(id:)) }
+            .sink { [weak self] in self?.apps = $0 }
+            .store(in: &cancellables)
         // Reduce Motion can be switched while the app runs.
         NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification)
             .sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
@@ -71,14 +81,24 @@ final class IslandModel: ObservableObject {
 
     private var closedWidth: CGFloat { CGFloat(settings.width) + 2 * shoulder }
 
-    func size(for state: IslandState) -> CGSize {
+    /// Height of the row of apps at the bottom of the open island.
+    static let appRowHeight: CGFloat = 64
+
+    /// The open island shows the row of apps when there are some, or while apps are dragged over it.
+    var showsAppRow: Bool { settings.showApps && (!apps.isEmpty || dropTargeted) }
+
+    func size(for state: IslandState) -> CGSize { size(for: state, appRow: showsAppRow) }
+
+    func size(for state: IslandState, appRow: Bool) -> CGSize {
         let height = CGFloat(settings.height)
         let screen = settings.resolvedScreen?.frame.size ?? CGSize(width: 4000, height: 4000)
         let size: CGSize
         switch state {
         case .closed: size = CGSize(width: closedWidth, height: height)
         case .compact: size = CGSize(width: closedWidth + 2 * wing, height: height)
-        case .expanded: size = CGSize(width: max(460, closedWidth + 2 * wing + 40), height: max(topInset + 168, height))
+        case .expanded:
+            size = CGSize(width: max(460, closedWidth + 2 * wing + 40),
+                          height: max(topInset + 168 + (appRow ? Self.appRowHeight : 0), height))
         }
         return CGSize(width: min(size.width, screen.width), height: min(size.height, screen.height))
     }
@@ -86,5 +106,40 @@ final class IslandModel: ObservableObject {
     func radii(for state: IslandState) -> (bottom: CGFloat, top: CGFloat) {
         let bottom = CGFloat(settings.bottomRadius), top = CGFloat(settings.topRadius)
         return state == .expanded ? (max(bottom, 28), top) : (bottom, top)
+    }
+}
+
+// MARK: - Apps (Beta)
+
+extension IslandModel {
+    /// Whether apps can be added by dragging them onto the island right now.
+    var acceptsApps: Bool { settings.showApps && settings.openMode != .never && apps.count < IslandSettings.maxApps }
+
+    /// The apps in the current drag, read straight from the drag pasteboard.
+    func draggedApps() -> [URL] {
+        let urls = NSPasteboard(name: .drag).readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        return urls.filter { IslandApp.id(for: $0) != nil }
+    }
+
+    func setDropTargeted(_ on: Bool) {
+        if on {
+            guard acceptsApps, !draggedApps().isEmpty else { return }
+            dropTargeted = true
+            onDragOver?()
+        } else {
+            dropTargeted = false
+        }
+    }
+
+    /// Adds the dragged apps. Returns false when none could be added.
+    func dropApps() -> Bool {
+        dropTargeted = false
+        let added = settings.addApps(draggedApps())
+        if added > 0 { NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now) }
+        return added > 0
+    }
+
+    func chooseApps() {
+        AppPicker.choose { [weak self] urls in self?.settings.addApps(urls) }
     }
 }

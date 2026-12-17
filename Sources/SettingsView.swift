@@ -59,6 +59,46 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                Toggle("Show Apps in the Island", isOn: $settings.showApps)
+                ForEach(settings.apps.compactMap(IslandApp.init(id:))) { app in
+                    HStack(spacing: 10) {
+                        Image(nsImage: app.icon).resizable().interpolation(.high).frame(width: 22, height: 22)
+                        Text(app.name)
+                        Spacer()
+                        Button { settings.removeApp(app.id) } label: {
+                            Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove \(app.name)")
+                        .accessibilityLabel("Remove \(app.name)")
+                    }
+                }
+                HStack {
+                    Button("Add Apps…") { AppPicker.choose { settings.addApps($0) } }
+                        .disabled(settings.apps.count >= IslandSettings.maxApps)
+                    Spacer()
+                    Text("\(settings.apps.count) of \(IslandSettings.maxApps)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                HStack(spacing: 6) {
+                    Text("Apps")
+                    Text("BETA")
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(0.5)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1.5)
+                        .foregroundStyle(Color.accentColor)
+                        .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                }
+            } footer: {
+                Text("Drag an app from the Dock or Finder onto the island, or add it here. Click an app in the open island to open it, or right-click it to remove it. This is a beta, so tell us how it works for you.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Presets") {
                 HStack(spacing: 8) {
                     ForEach(IslandPreset.allCases) { preset in
@@ -130,9 +170,11 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The version from the app's Info.plist, like "2.0.2".
+    /// The version from the app's Info.plist, like "2.1", plus "Beta 1" in a beta.
     private static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard let beta = Bundle.main.object(forInfoDictionaryKey: "NIBetaLabel") as? String else { return version }
+        return "\(version) \(beta)"
     }
 
     /// The room left on the screen for the window, minus its title bar and a little margin.

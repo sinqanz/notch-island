@@ -60,6 +60,7 @@ final class IslandController {
         self.settings = settings
         self.model = model
         window.contentView = content
+        model.onDragOver = { [weak self] in self?.openForDrop() }
 
         settings.objectWillChange
             .receive(on: RunLoop.main)
@@ -112,7 +113,8 @@ final class IslandController {
     private func layout() {
         guard let screen = settings.resolvedScreen else { return }
         let sf = screen.frame
-        let open = model.size(for: .expanded), compact = model.size(for: .compact)
+        // Leave room for the row of apps, so the island can grow into it while apps are dragged over it.
+        let open = model.size(for: .expanded, appRow: settings.showApps), compact = model.size(for: .compact)
         let w = min(max(open.width, compact.width) + 80, sf.width).rounded()
         let h = min(max(open.height, CGFloat(settings.height)) + 50, sf.height).rounded()
         let frame = NSRect(x: (sf.midX - w / 2).rounded(), y: sf.maxY - h, width: w, height: h)
@@ -169,6 +171,16 @@ final class IslandController {
         case .never:
             break
         }
+    }
+
+    /// Apps are dragged over the island: open it so they can be dropped into its row of apps.
+    /// It closes again as usual once the drag is over and the pointer leaves.
+    private func openForDrop() {
+        guard settings.isVisible, !demoLoop else { return }
+        cancelClose()
+        openWork?.cancel()
+        openWork = nil
+        if !model.isExpanded { expand() }
     }
 
     /// The keyboard shortcut: opens the island, or closes it if it's open.
