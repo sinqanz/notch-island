@@ -2,7 +2,7 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
-## 2.2 – not released yet
+## 2.2 – 2026-12-17
 
 ### New
 
