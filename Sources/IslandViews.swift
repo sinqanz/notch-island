@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Everything inside the island window: the black notch and what it shows.
 struct IslandRootView: View {
@@ -23,6 +24,9 @@ struct IslandRootView: View {
             .clipShape(shape)
             .contentShape(shape)
             .onTapGesture { model.tapped() }
+            // Apps dragged onto the island land in its row of apps (Beta). Not while rendering screenshots,
+            // which can't draw a drop target.
+            .modifier(AppDropTarget(model: model, isActive: fixedState == nil))
             .shadow(color: .black.opacity(state == .expanded ? 0.3 : 0), radius: 14, x: 0, y: 6)
             Spacer(minLength: 0)
         }
@@ -153,9 +157,158 @@ private struct ExpandedPlayer: View {
             .padding(.top, 4)
 
             Spacer(minLength: 0)
+
+            if model.showsAppRow {
+                AppShelf(model: model)
+                    .frame(height: IslandModel.appRowHeight)
+                    .transition(.opacity)
+            }
         }
         .frame(width: size.width, height: size.height)
     }
+}
+
+// MARK: - Apps (Beta)
+
+/// The row of apps at the bottom of the open island.
+private struct AppShelf: View {
+    @ObservedObject var model: IslandModel
+    @State private var hovered: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
+            HStack(spacing: 6) {
+                if model.dropTargeted {
+                    DropZone()
+                } else {
+                    ForEach(model.apps) { app in
+                        Button(action: app.open) {
+                            Image(nsImage: app.icon).resizable().interpolation(.high).frame(width: 34, height: 34)
+                        }
+                        .buttonStyle(AppIconButtonStyle { hovered = $0 ? app.name : (hovered == app.name ? nil : hovered) })
+                        .accessibilityLabel("Open \(app.name)")
+                        .contextMenu {
+                            Button("Open \(app.name)", action: app.open)
+                            Button("Show in Finder", action: app.showInFinder)
+                            Divider()
+                            Button("Remove from Island") { model.settings.removeApp(app.id) }
+                        }
+                    }
+                    if model.apps.count < IslandSettings.maxApps {
+                        Button { model.chooseApps() } label: {
+                            Image(systemName: "plus")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(.white.opacity(0.75))
+                                .frame(width: 34, height: 34)
+                                .background(Circle().fill(Color.white.opacity(0.1)))
+                        }
+                        .buttonStyle(AppIconButtonStyle { hovered = $0 ? "Add Apps…" : (hovered == "Add Apps…" ? nil : hovered) })
+                        .accessibilityLabel("Add apps to the island")
+                    }
+                    Spacer(minLength: 8)
+                    if let hovered {
+                        Text(hovered)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white.opacity(0.75))
+                            .lineLimit(1)
+                    } else {
+                        BetaBadge()
+                    }
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .padding(.horizontal, model.shoulder + 22)
+        .animation(.easeOut(duration: 0.15), value: hovered)
+    }
+}
+
+/// An app icon that lifts a little and gets a soft rounded highlight on hover, like the Dock and Launchpad.
+private struct AppIconButtonStyle: ButtonStyle {
+    var onHover: (Bool) -> Void = { _ in }
+
+    func makeBody(configuration: Configuration) -> some View {
+        AppIconButtonBody(configuration: configuration, onHover: onHover)
+    }
+}
+
+private struct AppIconButtonBody: View {
+    let configuration: ButtonStyle.Configuration
+    let onHover: (Bool) -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        configuration.label
+            .frame(width: 44, height: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.2 : (hovering ? 0.12 : 0)))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .scaleEffect(configuration.isPressed ? 0.88 : (hovering ? 1.06 : 1))
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: hovering)
+            .onHover { hovering = $0; onHover($0) }
+    }
+}
+
+/// Shown while apps are dragged over the island.
+private struct DropZone: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "plus.circle.fill").font(.system(size: 15, weight: .semibold))
+            Text("Drop to add to the island").font(.system(size: 13, weight: .medium))
+        }
+        .foregroundColor(.white.opacity(0.85))
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white.opacity(0.07))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                )
+        )
+    }
+}
+
+private struct BetaBadge: View {
+    var body: some View {
+        Text("BETA")
+            .font(.system(size: 9.5, weight: .bold))
+            .tracking(0.6)
+            .foregroundColor(.white.opacity(0.6))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2.5)
+            .background(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 1))
+            .accessibilityLabel("Beta")
+    }
+}
+
+private struct AppDropTarget: ViewModifier {
+    let model: IslandModel
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content.onDrop(of: [UTType.fileURL], delegate: AppDropDelegate(model: model))
+        } else {
+            content
+        }
+    }
+}
+
+/// Lets apps be dragged onto the island. Anything that isn't an app is turned away.
+private struct AppDropDelegate: DropDelegate {
+    let model: IslandModel
+
+    func validateDrop(info: DropInfo) -> Bool { model.acceptsApps && info.hasItemsConforming(to: [UTType.fileURL]) }
+    func dropEntered(info: DropInfo) { model.setDropTargeted(true) }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: model.dropTargeted ? .copy : .forbidden) }
+    func dropExited(info: DropInfo) { model.setDropTargeted(false) }
+    func performDrop(info: DropInfo) -> Bool { model.dropApps() }
 }
 
 // MARK: - Pieces

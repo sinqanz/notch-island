@@ -59,6 +59,13 @@ final class IslandSettings: ObservableObject {
     @Published var shortcut: Bool { didSet { defaults.set(shortcut, forKey: Keys.shortcut) } }
     /// True when another app already uses Control-Option-N. Not saved.
     @Published var shortcutTaken = false
+    /// Apps in the island (Beta): bundle identifiers, or paths for apps without one, in the order they were added.
+    @Published var apps: [String] { didSet { defaults.set(apps, forKey: Keys.apps) } }
+    /// Shows the row of apps in the open island (Beta).
+    @Published var showApps: Bool { didSet { defaults.set(showApps, forKey: Keys.showApps) } }
+
+    /// How many apps fit in the row of the open island.
+    static let maxApps = 6
 
     let isFirstLaunch: Bool
 
@@ -66,6 +73,7 @@ final class IslandSettings: ObservableObject {
         static let visible = "isVisible", width = "width", height = "height"
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
+        static let apps = "apps", showApps = "showApps"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -81,6 +89,8 @@ final class IslandSettings: ObservableObject {
         openMode = d.string(forKey: Keys.openMode).flatMap(OpenMode.init(rawValue:)) ?? .hover
         showMusicWhilePlaying = d.object(forKey: Keys.music) as? Bool ?? true
         shortcut = d.object(forKey: Keys.shortcut) as? Bool ?? true
+        apps = d.stringArray(forKey: Keys.apps) ?? []
+        showApps = d.object(forKey: Keys.showApps) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -98,7 +108,26 @@ final class IslandSettings: ObservableObject {
         openMode = .hover
         showMusicWhilePlaying = true
         shortcut = true
+        showApps = true
         apply(.notch)
+    }
+
+    /// Adds the apps among `urls` that aren't in the island yet, as long as there's room.
+    /// Returns how many were added.
+    @discardableResult
+    func addApps(_ urls: [URL]) -> Int {
+        var list = apps
+        for url in urls {
+            guard list.count < Self.maxApps, let id = IslandApp.id(for: url), !list.contains(id) else { continue }
+            list.append(id)
+        }
+        let added = list.count - apps.count
+        if added > 0 { apps = list }
+        return added
+    }
+
+    func removeApp(_ id: String) {
+        apps.removeAll { $0 == id }
     }
 
     func apply(_ preset: IslandPreset) {
