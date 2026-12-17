@@ -100,6 +100,12 @@ On the 13-inch model that's 186 Ã— 32 points at the default resolution and 217 Ã
   </tr>
 </table>
 
+### New in beta: apps in the island
+
+<img src="docs/images/apps-beta.png" alt="The open island with the player at the top and a row of app icons below it: Safari, Mail, Calendar, Notes, Photos and a round add button" width="560">
+
+Drag an app from the Dock or Finder onto the island, and it lands in a row at the bottom of the open island. Click an app to open it, right-click it to remove it. It's in [Notch Island 2.2 Beta 1](https://github.com/sinqanz/notch-island/releases/tag/v2.2-beta.1); tell us how it works for you in [Discussions](https://github.com/sinqanz/notch-island/discussions) or with a [bug report](https://github.com/sinqanz/notch-island/issues/new?template=bug-report.yml).
+
 ## Supported Macs
 
 Notch Island gets new Mac models regularly, roughly once a month. Each model is fine-tuned and checked on the real machine before it shows up here.
