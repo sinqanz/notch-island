@@ -37,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.$shortcut.sink { [weak self] on in self?.setShortcut(on) }.store(in: &cancellables)
         // The welcome opens on the first launch, and once after updating to a version with a new one.
         if settings.welcomeSeen < IslandSettings.welcome { openWelcome() }
+        // `-NIOpenSettings YES` opens the settings right away, for screenshots.
+        if UserDefaults.standard.bool(forKey: "NIOpenSettings") { openSettings() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
