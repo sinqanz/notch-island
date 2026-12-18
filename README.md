@@ -203,6 +203,7 @@ cd notch-island
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" --render-island build` | Draws the island in all three states, with a made-up song |
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" -NIDemo YES -NIDemoLoop YES` | Opens and closes the island on its own with a made-up song, for screen recordings |
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" -NIWelcomePage 2` | Opens the welcome on a given page (0 is the hello), for screenshots |
+| `"build/Notch Island.app/Contents/MacOS/NotchIsland" -NIAppearance dark` | Shows the app in `dark` or `light` whatever the Mac is set to, for screenshots of both |
 | `"build/Notch Island.app/Contents/MacOS/NotchIsland" -NIActivity charging` | Shows a live activity every seven seconds (`charging`, `low`, `headphones` or `volume`), or starts a five-minute timer (`timer`), for screenshots and recordings |
 | `swift Tools/make_promo.swift docs/images build/icon-1024.png build` | Draws the images in this README (run the two commands above first) |
 
