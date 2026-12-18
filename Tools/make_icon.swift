@@ -28,11 +28,11 @@ ctx.restoreGState()
 ctx.saveGState()
 ctx.addPath(squircle); ctx.clip()
 
-// Dark background: aubergine to almost black
-ctx.drawLinearGradient(gradient([c(0.30, 0.04, 0.20), c(0.10, 0.02, 0.09), c(0.03, 0.01, 0.03)], [0, 0.55, 1]),
+// Dark background: deep night blue to almost black (blue is the colour of Notch Island 4)
+ctx.drawLinearGradient(gradient([c(0.05, 0.12, 0.38), c(0.02, 0.05, 0.16), c(0.01, 0.01, 0.04)], [0, 0.55, 1]),
                        start: CGPoint(x: 100, y: 924), end: CGPoint(x: 924, y: 100), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 
-// Glowing orange-red ribbon
+// Glowing blue ribbon
 let band = CGMutablePath()
 band.move(to: CGPoint(x: 470, y: 80))
 band.addCurve(to: CGPoint(x: 950, y: 860), control1: CGPoint(x: 700, y: 260), control2: CGPoint(x: 860, y: 560))
@@ -41,7 +41,7 @@ band.addCurve(to: CGPoint(x: 700, y: 80), control1: CGPoint(x: 900, y: 360), con
 band.closeSubpath()
 ctx.saveGState()
 ctx.addPath(band); ctx.clip()
-ctx.drawLinearGradient(gradient([c(1.0, 0.78, 0.35), c(1.0, 0.42, 0.10), c(0.75, 0.08, 0.10), c(0.25, 0.02, 0.10)], [0, 0.25, 0.65, 1]),
+ctx.drawLinearGradient(gradient([c(0.62, 0.88, 1.0), c(0.22, 0.56, 1.0), c(0.10, 0.25, 0.85), c(0.03, 0.06, 0.30)], [0, 0.25, 0.65, 1]),
                        start: CGPoint(x: 940, y: 600), end: CGPoint(x: 600, y: 300), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 ctx.restoreGState()
 
@@ -56,12 +56,12 @@ ctx.addPath(sheet); ctx.clip()
 ctx.drawLinearGradient(gradient([c(0.97, 0.96, 0.96), c(0.80, 0.79, 0.80)], [0, 1]),
                        start: CGPoint(x: 200, y: 380), end: CGPoint(x: 500, y: 80), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 ctx.restoreGState()
-// Glowing red edge along the sheet
+// Glowing blue edge along the sheet
 let edge = CGMutablePath()
 edge.move(to: CGPoint(x: 80, y: 360))
 edge.addCurve(to: CGPoint(x: 700, y: 80), control1: CGPoint(x: 330, y: 470), control2: CGPoint(x: 560, y: 360))
 ctx.addPath(edge)
-ctx.setStrokeColor(c(1.0, 0.35, 0.15, 0.9)); ctx.setLineWidth(6); ctx.strokePath()
+ctx.setStrokeColor(c(0.30, 0.62, 1.0, 0.9)); ctx.setLineWidth(6); ctx.strokePath()
 
 // The notch, same shape as in the app
 let k: CGFloat = 1.5, f: CGFloat = 0.19
