@@ -39,6 +39,9 @@ struct IslandRootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.isRenderingPicture, fixedState != nil)
+        // The island is always black, so it's always dark, also with the Mac in light mode.
+        // Otherwise the timer and output buttons come out black on black.
+        .environment(\.colorScheme, .dark)
         .animation(model.animation, value: state)
         .animation(model.animation, value: size)
         .animation(model.animation, value: radii.bottom)
@@ -216,21 +219,27 @@ private struct MusicBubble: View {
 }
 
 /// Comes into focus: from blurred, faded and a little smaller, to sharp. Content in the Dynamic Island appears like this.
-private struct IslandFocus: ViewModifier {
-    let hidden: Bool
+private struct IslandFocus: ViewModifier, Animatable {
+    /// 1 is hidden, 0 is fully there.
+    var amount: CGFloat
     let scale: CGFloat
+
+    var animatableData: CGFloat {
+        get { amount }
+        set { amount = newValue }
+    }
 
     func body(content: Content) -> some View {
         content
-            .blur(radius: hidden ? 8 : 0)
-            .opacity(hidden ? 0 : 1)
-            .scaleEffect(hidden ? scale : 1, anchor: .top)
+            .blur(radius: 8 * amount)
+            .opacity(1 - amount)
+            .scaleEffect(1 - (1 - scale) * amount, anchor: .top)
     }
 }
 
 extension AnyTransition {
     static func islandFocus(scale: CGFloat) -> AnyTransition {
-        .modifier(active: IslandFocus(hidden: true, scale: scale), identity: IslandFocus(hidden: false, scale: scale))
+        .modifier(active: IslandFocus(amount: 1, scale: scale), identity: IslandFocus(amount: 0, scale: scale))
     }
 }
 
@@ -458,21 +467,30 @@ private struct ExpandedPlayer: View {
                     Color.clear.frame(height: 14)
                 }
 
-                HStack(spacing: 28) {
-                    // VoiceOver would otherwise read out the symbol names, like "backward.fill".
-                    Button { player.send(.previous) } label: { Image(systemName: "backward.fill") }
-                        .buttonStyle(IslandButtonStyle(size: 19))
-                        .accessibilityLabel("Previous Track")
-                    Button { player.send(.togglePlayPause) } label: {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                // The star on the left, the transport in the middle, where the sound plays on the right.
+                HStack(spacing: 0) {
+                    FavoriteButton(favorite: model.favorite, isAvailable: model.favorite.isAvailable)
+                        .frame(width: 40, alignment: .leading)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 28) {
+                        // VoiceOver would otherwise read out the symbol names, like "backward.fill".
+                        Button { player.send(.previous) } label: { Image(systemName: "backward.fill") }
+                            .buttonStyle(IslandButtonStyle(size: 19))
+                            .accessibilityLabel("Previous Track")
+                        Button { player.send(.togglePlayPause) } label: {
+                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        }
+                        .buttonStyle(IslandButtonStyle(size: 27))
+                        .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+                        Button { player.send(.next) } label: { Image(systemName: "forward.fill") }
+                            .buttonStyle(IslandButtonStyle(size: 19))
+                            .accessibilityLabel("Next Track")
                     }
-                    .buttonStyle(IslandButtonStyle(size: 27))
-                    .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-                    Button { player.send(.next) } label: { Image(systemName: "forward.fill") }
-                        .buttonStyle(IslandButtonStyle(size: 19))
-                        .accessibilityLabel("Next Track")
+                    .disabled(!player.hasSession)
+                    Spacer(minLength: 0)
+                    OutputMenu(outputs: model.outputs)
+                        .frame(width: 40, alignment: .trailing)
                 }
-                .disabled(!player.hasSession)
             }
             .padding(.horizontal, model.shoulder + 24)
             .padding(.top, 2)
@@ -493,6 +511,65 @@ private struct ExpandedPlayer: View {
             }
         }
         .frame(width: size.width, height: size.height)
+        // Plugging into the headphone jack changes no device, so look again each time the island opens.
+        .onAppear { model.outputs.reload() }
+    }
+}
+
+/// The star: adds the song to your favorites in Apple Music, or takes it off again.
+private struct FavoriteButton: View {
+    @ObservedObject var favorite: MusicFavorite
+    let isAvailable: Bool
+
+    var body: some View {
+        if isAvailable {
+            Button { favorite.toggle() } label: {
+                Image(systemName: favorite.isFavorite ? "star.fill" : "star")
+            }
+            .buttonStyle(IslandButtonStyle(size: 16))
+            .help(favorite.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+            .accessibilityLabel(favorite.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+        }
+    }
+}
+
+/// Where the sound plays: the speakers, headphones or AirPlay device in use, and a menu to switch,
+/// like the sound menu in Control Center.
+private struct OutputMenu: View {
+    @ObservedObject var outputs: OutputDevices
+    @Environment(\.isRenderingPicture) private var isRenderingPicture
+
+    var body: some View {
+        let icon = Image(systemName: outputs.selected?.symbol ?? "hifispeaker")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundColor(.white.opacity(0.85))
+        if isRenderingPicture {
+            icon
+        } else {
+            Menu {
+                Picker("Play Sound Through", selection: Binding(
+                    get: { outputs.selectedID },
+                    set: { id in if let device = outputs.devices.first(where: { $0.id == id }) { outputs.select(device) } }
+                )) {
+                    ForEach(outputs.devices) { device in
+                        Text(device.name).tag(device.id)
+                    }
+                }
+                .pickerStyle(.inline)
+                Divider()
+                Button("Sound Settings…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.sound") { NSWorkspace.shared.open(url) }
+                }
+            } label: {
+                icon
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(outputs.selected.map { "Playing Through \($0.name)" } ?? "Choose Where Sound Plays")
+            .accessibilityLabel("Output")
+            .accessibilityValue(outputs.selected?.name ?? "")
+        }
     }
 }
 
