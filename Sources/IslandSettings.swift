@@ -71,6 +71,8 @@ final class IslandSettings: ObservableObject {
     @Published var batteryActivity: Bool { didSet { defaults.set(batteryActivity, forKey: Keys.batteryActivity) } }
     /// Live activity: AirPods or other headphones connecting.
     @Published var headphonesActivity: Bool { didSet { defaults.set(headphonesActivity, forKey: Keys.headphonesActivity) } }
+    /// Live activity: a timer you can start from the island or the menu bar.
+    @Published var timerActivity: Bool { didSet { defaults.set(timerActivity, forKey: Keys.timerActivity) } }
     /// Live activity: a volume bar when the volume changes.
     @Published var volumeActivity: Bool { didSet { defaults.set(volumeActivity, forKey: Keys.volumeActivity) } }
 
@@ -87,6 +89,7 @@ final class IslandSettings: ObservableObject {
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
         static let apps = "apps", showApps = "showApps", welcomeSeen = "welcomeSeen"
         static let batteryActivity = "batteryActivity", headphonesActivity = "headphonesActivity", volumeActivity = "volumeActivity"
+        static let timerActivity = "timerActivity"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -108,6 +111,7 @@ final class IslandSettings: ObservableObject {
         batteryActivity = d.object(forKey: Keys.batteryActivity) as? Bool ?? true
         headphonesActivity = d.object(forKey: Keys.headphonesActivity) as? Bool ?? true
         volumeActivity = d.object(forKey: Keys.volumeActivity) as? Bool ?? true
+        timerActivity = d.object(forKey: Keys.timerActivity) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -129,6 +133,7 @@ final class IslandSettings: ObservableObject {
         batteryActivity = true
         headphonesActivity = true
         volumeActivity = true
+        timerActivity = true
         apply(.notch)
     }
 

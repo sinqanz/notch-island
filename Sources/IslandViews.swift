@@ -31,6 +31,7 @@ struct IslandRootView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .environment(\.isRenderingPicture, fixedState != nil)
         .animation(model.animation, value: state)
         .animation(model.animation, value: size)
         .animation(model.animation, value: radii.bottom)
@@ -100,6 +101,11 @@ private struct ActivityBanner: View {
                 Text(name)
                 Spacer(minLength: 12)
                 Text("Connected").foregroundColor(.white.opacity(0.55))
+            case .timerDone:
+                Image(systemName: "timer").foregroundColor(TimerRow.orange)
+                Text("Timer Done")
+                Spacer(minLength: 12)
+                Text("0:00").foregroundColor(TimerRow.orange)
             case let .volume(level, muted):
                 Image(systemName: muted || level == 0 ? "speaker.slash.fill" : (level < 0.34 ? "speaker.wave.1.fill" : (level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill")))
                     .font(.system(size: 14, weight: .semibold))
@@ -114,6 +120,97 @@ private struct ActivityBanner: View {
         .padding(.horizontal, model.shoulder + 16)
         .frame(width: model.size(for: .activity).width, height: model.band)
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Timer
+
+/// The timer while it runs: pause or go on, stop, and the time left in large orange digits, like on an iPhone.
+private struct TimerRow: View {
+    @ObservedObject var timer: IslandTimer
+
+    static let orange = Color(red: 1, green: 0.62, blue: 0.04)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
+            HStack(spacing: 10) {
+                Button { timer.isPaused ? timer.resume() : timer.pause() } label: {
+                    Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(Self.orange)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(Self.orange.opacity(0.22)))
+                }
+                .buttonStyle(RoundPressStyle())
+                .accessibilityLabel(timer.isPaused ? "Resume Timer" : "Pause Timer")
+                Button { timer.stop() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(Color.white.opacity(0.16)))
+                }
+                .buttonStyle(RoundPressStyle())
+                .accessibilityLabel("Stop Timer")
+                Spacer(minLength: 8)
+                Text("Timer").font(.system(size: 14, weight: .semibold)).foregroundColor(Self.orange)
+                TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                    Text(IslandTimer.format(timer.remaining(at: context.date)))
+                        .font(.system(size: 30, weight: .light).monospacedDigit())
+                        .foregroundColor(Self.orange)
+                        .opacity(timer.isPaused ? 0.6 : 1)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+}
+
+/// True while the island is drawn into a picture (`--render-island`), which can't draw menus or drop targets.
+private struct RenderingPictureKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var isRenderingPicture: Bool {
+        get { self[RenderingPictureKey.self] }
+        set { self[RenderingPictureKey.self] = newValue }
+    }
+}
+
+/// A small timer symbol in the top strip of the open island; it offers a few lengths to start one.
+private struct TimerMenu: View {
+    let timer: IslandTimer
+    @Environment(\.isRenderingPicture) private var isRenderingPicture
+
+    var body: some View {
+        if isRenderingPicture {
+            Image(systemName: "timer").font(.system(size: 13, weight: .semibold)).foregroundColor(.white.opacity(0.75))
+        } else {
+            menu
+        }
+    }
+
+    private var menu: some View {
+        Menu {
+            ForEach(IslandTimer.presets, id: \.self) { minutes in
+                Button(minutes == 60 ? "1 Hour" : "\(minutes) Minute\(minutes == 1 ? "" : "s")") { timer.start(seconds: Double(minutes) * 60) }
+            }
+        } label: {
+            Image(systemName: "timer").font(.system(size: 13, weight: .semibold)).foregroundColor(.white.opacity(0.75))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Start a Timer")
+        .accessibilityLabel("Start a Timer")
+    }
+}
+
+/// Shrinks a little while pressed, like the round buttons on an iPhone.
+private struct RoundPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.88 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 
@@ -171,9 +268,23 @@ private struct CompactPlayer: View {
     var body: some View {
         let size = model.size(for: .compact)
         HStack {
-            Artwork(image: player.artwork, appIcon: player.appIcon, size: model.band - 12, radius: 6)
-            Spacer(minLength: 0)
-            SoundBars(color: player.accent, isPlaying: player.isPlaying, height: model.band * 0.4)
+            if model.showsTimer {
+                // A running timer takes the closed island, like on an iPhone.
+                let timer = model.activities.timer
+                Image(systemName: timer.isPaused ? "pause.fill" : "timer")
+                    .font(.system(size: model.band * 0.42, weight: .semibold))
+                    .foregroundColor(TimerRow.orange)
+                Spacer(minLength: 0)
+                TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                    Text(IslandTimer.format(timer.remaining(at: context.date)))
+                        .font(.system(size: min(15, model.band * 0.42), weight: .semibold).monospacedDigit())
+                        .foregroundColor(TimerRow.orange)
+                }
+            } else {
+                Artwork(image: player.artwork, appIcon: player.appIcon, size: model.band - 12, radius: 6)
+                Spacer(minLength: 0)
+                SoundBars(color: player.accent, isPlaying: player.isPlaying, height: model.band * 0.4)
+            }
         }
         .padding(.horizontal, model.shoulder + 9)
         .frame(width: size.width, height: model.band)
@@ -197,6 +308,9 @@ private struct ExpandedPlayer: View {
                 Spacer()
                 if player.hasSession {
                     SoundBars(color: player.accent, isPlaying: player.isPlaying, height: 13)
+                }
+                if model.settings.timerActivity && !model.activities.timer.isActive {
+                    TimerMenu(timer: model.activities.timer)
                 }
             }
             .padding(.horizontal, model.shoulder + 22)
@@ -251,6 +365,13 @@ private struct ExpandedPlayer: View {
             .padding(.top, 4)
 
             Spacer(minLength: 0)
+
+            if model.showsTimer {
+                TimerRow(timer: model.activities.timer)
+                    .padding(.horizontal, model.shoulder + 22)
+                    .frame(height: IslandModel.timerRowHeight)
+                    .transition(.opacity)
+            }
 
             if model.showsAppRow {
                 AppShelf(model: model)

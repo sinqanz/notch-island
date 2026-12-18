@@ -13,6 +13,8 @@ final class LiveActivities: ObservableObject {
         case headphones(name: String, symbol: String)
         /// The volume, from 0 to 1.
         case volume(level: Float, muted: Bool)
+        /// The island's timer ran out.
+        case timerDone
     }
 
     struct Banner: Equatable {
@@ -26,9 +28,18 @@ final class LiveActivities: ObservableObject {
     private var hideWork: DispatchWorkItem?
     private var battery: BatteryMonitor?
     private var audio: AudioMonitor?
+    private var timerChanges: AnyCancellable?
+
+    /// The countdown in the island. While it runs, the closed island shows the time left.
+    let timer = IslandTimer()
 
     init(settings: IslandSettings) {
         self.settings = settings
+        timerChanges = timer.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+        timer.onFinish = { [weak self] in
+            self?.show(.timerDone, for: 6)
+            NSSound(named: "Glass")?.play()
+        }
     }
 
     /// Starts watching the Mac. Kept apart from `init`, so pictures and tests can use activities without it.

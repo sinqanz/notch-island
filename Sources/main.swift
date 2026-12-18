@@ -14,6 +14,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var welcomeWindow: NSWindow?
     private var visibleItem: NSMenuItem?
     private var openItem: NSMenuItem?
+    private var timerItem: NSMenuItem?
+    private var stopTimerItem: NSMenuItem?
     private var hotKey: HotKey?
     private var cancellables = Set<AnyCancellable>()
 
@@ -54,6 +56,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(open)
         openItem = open
 
+        let timerItem = NSMenuItem(title: "Start Timer", action: nil, keyEquivalent: "")
+        let timers = NSMenu()
+        for minutes in IslandTimer.presets {
+            let mi = NSMenuItem(title: minutes == 60 ? "1 Hour" : "\(minutes) Minute\(minutes == 1 ? "" : "s")", action: #selector(startTimer(_:)), keyEquivalent: "")
+            mi.target = self
+            mi.tag = minutes
+            timers.addItem(mi)
+        }
+        timerItem.submenu = timers
+        menu.addItem(timerItem)
+        self.timerItem = timerItem
+        let stopTimer = NSMenuItem(title: "Stop Timer", action: #selector(stopTimer), keyEquivalent: "")
+        stopTimer.target = self
+        menu.addItem(stopTimer)
+        stopTimerItem = stopTimer
+
         let presetsItem = NSMenuItem(title: "Preset", action: nil, keyEquivalent: "")
         let presets = NSMenu()
         for (i, p) in IslandPreset.allCases.enumerated() {
@@ -85,9 +103,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Show the shortcut next to the item while it's on.
         openItem?.keyEquivalent = settings.shortcut && !settings.shortcutTaken ? "n" : ""
         openItem?.keyEquivalentModifierMask = [.control, .option]
+        timerItem?.isHidden = !settings.timerActivity || activities.timer.isActive
+        stopTimerItem?.isHidden = !settings.timerActivity || !activities.timer.isActive
     }
 
     @objc private func toggleVisible() { settings.isVisible.toggle() }
+    @objc private func startTimer(_ sender: NSMenuItem) { activities.timer.start(seconds: Double(sender.tag) * 60) }
+    @objc private func stopTimer() { activities.timer.stop() }
     @objc private func toggleOpen() { island?.toggleFromShortcut() }
 
     private func setShortcut(_ on: Bool) {
@@ -122,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
-    /// `-NIActivity charging`, `low`, `headphones` or `volume` shows that live activity every seven seconds, for screenshots and recordings.
+    /// `-NIActivity charging`, `low`, `headphones` or `volume` shows that live activity, and `timer` starts a five-minute timer; every seven seconds, for screenshots and recordings.
     private func showDemoActivity() {
         let kind: LiveActivities.Kind
         switch UserDefaults.standard.string(forKey: "NIActivity") {
@@ -130,6 +152,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "low": kind = .lowBattery(percent: 20)
         case "headphones": kind = .headphones(name: "AirPods Pro", symbol: "airpodspro")
         case "volume": kind = .volume(level: 0.62, muted: false)
+        case "timer":
+            activities.timer.start(seconds: 299)
+            return
         default: return
         }
         Timer.scheduledTimer(withTimeInterval: 7, repeats: true) { [weak self] _ in self?.activities.show(kind, for: 3.5) }.fire()

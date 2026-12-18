@@ -50,6 +50,7 @@ final class IslandModel: ObservableObject {
     var state: IslandState {
         if isExpanded { return .expanded }
         if activities.banner != nil, band >= 20 { return .activity }
+        if showsTimer, band >= 20 { return .compact }
         // Below 20 points there's no room for the artwork, so a very low island stays plain.
         if settings.showMusicWhilePlaying, player.isPlaying, player.hasSession, band >= 20 { return .compact }
         return .closed
@@ -93,9 +94,15 @@ final class IslandModel: ObservableObject {
     /// The open island shows the row of apps when there are some, or while apps are dragged over it.
     var showsAppRow: Bool { settings.showApps && (!apps.isEmpty || dropTargeted) }
 
-    func size(for state: IslandState) -> CGSize { size(for: state, appRow: showsAppRow) }
+    /// Height of the timer's row in the open island.
+    static let timerRowHeight: CGFloat = 60
 
-    func size(for state: IslandState, appRow: Bool) -> CGSize {
+    /// A timer runs (or waits, paused), so the island shows it.
+    var showsTimer: Bool { settings.timerActivity && activities.timer.isActive }
+
+    func size(for state: IslandState) -> CGSize { size(for: state, appRow: showsAppRow, timerRow: showsTimer) }
+
+    func size(for state: IslandState, appRow: Bool, timerRow: Bool = false) -> CGSize {
         let height = CGFloat(settings.height)
         let screen = settings.resolvedScreen?.frame.size ?? CGSize(width: 4000, height: 4000)
         let size: CGSize
@@ -105,7 +112,7 @@ final class IslandModel: ObservableObject {
         case .activity: size = CGSize(width: max(closedWidth + 2 * wing + 110, 400), height: height)
         case .expanded:
             size = CGSize(width: max(460, closedWidth + 2 * wing + 40),
-                          height: max(topInset + 168 + (appRow ? Self.appRowHeight : 0), height))
+                          height: max(topInset + 168 + (appRow ? Self.appRowHeight : 0) + (timerRow ? Self.timerRowHeight : 0), height))
         }
         return CGSize(width: min(size.width, screen.width), height: min(size.height, screen.height))
     }
