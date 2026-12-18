@@ -1,4 +1,5 @@
-// Draws the README images: banner, hero (light + dark) and the social preview.
+// Draws the README and website images: banner, hero (light + dark), the social preview and,
+// given the island renders, pictures of each part of the island on a blue wallpaper.
 //
 //   "build/Notch Island.app/Contents/MacOS/NotchIsland" --render-island build
 //   swift Tools/make_promo.swift <out-dir> <icon-1024.png> [<folder with island-*.png>]
@@ -121,10 +122,11 @@ func notchPath(body: CGFloat, height H: CGFloat, bottom: CGFloat, top: CGFloat, 
 
 // MARK: - Wallpaper
 
-/// A bright, soft wallpaper: warm at the top so the black island stands out, flowing waves below.
+/// A bright, soft wallpaper in the blue of Notch Island 4: light at the top so the black island stands out,
+/// flowing waves below.
 func makeWallpaper(width: Int, height: Int) -> CGImage {
     let rep = render(width, height) { ctx, W, H in
-        vertical(ctx, [rgb(0xFFE2B8), rgb(0xFFB27A), rgb(0xFF7A62), rgb(0xD9467E), rgb(0x6B2A8E)],
+        vertical(ctx, [rgb(0xDDEBFF), rgb(0xA9CBFF), rgb(0x5C97FF), rgb(0x2D5DE0), rgb(0x10257A)],
                  [0, 0.22, 0.48, 0.72, 1], top: H, bottom: 0)
         ctx.drawRadialGradient(gradient([rgb(0xFFFFFF, 0.55), rgb(0xFFFFFF, 0)], [0, 1]),
                                startCenter: CGPoint(x: W / 2, y: H), startRadius: 0,
@@ -151,10 +153,10 @@ func makeWallpaper(width: Int, height: Int) -> CGImage {
         ctx.addPath(a); ctx.setStrokeColor(rgb(0xFFFFFF, 0.55).cgColor); ctx.setLineWidth(2); ctx.strokePath()
 
         let b = wave(0.76, CGPoint(x: 0.36, y: 0.62), CGPoint(x: 0.66, y: 0.88), 0.62)
-        fill(b, [rgb(0xA0398F, 0.55), rgb(0x4A1D78, 0.9)], from: 0.62)
+        fill(b, [rgb(0x3A72EC, 0.55), rgb(0x16318F, 0.9)], from: 0.62)
 
         let c = wave(0.91, CGPoint(x: 0.42, y: 0.80), CGPoint(x: 0.72, y: 0.99), 0.83)
-        fill(c, [rgb(0x3D1768, 0.9), rgb(0x1C0A33)], from: 0.80)
+        fill(c, [rgb(0x142B84, 0.9), rgb(0x07113A)], from: 0.80)
     }
     let ci = CIImage(cgImage: rep.cgImage!)
     let soft = ci.clampedToExtent().applyingGaussianBlur(sigma: 1.6 * CGFloat(width) / 1063).cropped(to: ci.extent)
@@ -310,9 +312,9 @@ struct Theme {
     let finish: Finish, shadow: NSColor
 }
 let themes = [
-    Theme(name: "light", bgTop: rgb(0xFFFFFF), bgBottom: rgb(0xECECEF), glow: rgb(0xFFD7BD, 0.55),
+    Theme(name: "light", bgTop: rgb(0xFFFFFF), bgBottom: rgb(0xECEFF5), glow: rgb(0xBFD7FF, 0.6),
           title: rgb(0x1D1D1F), subtitle: rgb(0x6E6E73), finish: silver, shadow: rgb(0x000000, 0.38)),
-    Theme(name: "dark", bgTop: rgb(0x17141A), bgBottom: rgb(0x050506), glow: rgb(0x6B2A8E, 0.35),
+    Theme(name: "dark", bgTop: rgb(0x0F1525), bgBottom: rgb(0x04060B), glow: rgb(0x2E6BFF, 0.35),
           title: rgb(0xF5F5F7), subtitle: rgb(0xA1A1A6), finish: spaceGray, shadow: rgb(0x000000, 0.9)),
 ]
 
@@ -325,8 +327,8 @@ for t in themes {
                                startCenter: CGPoint(x: W / 2, y: H * 0.42), startRadius: 0,
                                endCenter: CGPoint(x: W / 2, y: H * 0.42), endRadius: 820, options: [])
 
-        drawCentered(text("The notch, on every Mac.", 88, .bold, t.title, kern: -1.5), cx: W / 2, top: 92, height: H)
-        drawCentered(text("A MacBook Pro-style notch for Macs that don’t have one, with your music in it.", 33, .regular, t.subtitle),
+        drawCentered(text("The notch comes alive.", 88, .bold, t.title, kern: -1.5), cx: W / 2, top: 92, height: H)
+        drawCentered(text("Live activities, a timer and your music, in a notch for every Mac.", 33, .regular, t.subtitle),
                      cx: W / 2, top: 208, height: H)
 
         drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 312), lidWidth: 1200, finish: t.finish,
@@ -339,7 +341,10 @@ for t in themes {
 // MARK: - Close-up of the MacBook Pro 2017 (1840 × 760)
 
 let bigWallpaper = makeWallpaper(width: 1675, height: 1047)   // display size at a 1780 px lid
-for t in themes {
+// "web" is plain white, for a white card on the website.
+let web = Theme(name: "web", bgTop: rgb(0xFFFFFF), bgBottom: rgb(0xFFFFFF), glow: rgb(0xFFFFFF, 0),
+                title: rgb(0x1D1D1F), subtitle: rgb(0x6E6E73), finish: silver, shadow: rgb(0x000000, 0.38))
+for t in themes + [web] {
     let rep = render(1840, 760) { ctx, W, H in
         vertical(ctx, [t.bgTop, t.bgBottom], [0, 1], top: H, bottom: 0)
         drawMacBook(ctx, lidTopCenter: CGPoint(x: W / 2, y: H - 60), lidWidth: 1780, finish: t.finish,
@@ -353,7 +358,7 @@ for t in themes {
 
 // MARK: - Banner (icon + wordmark, transparent)
 
-for (name, color) in [("banner.png", rgb(0x2A0B20)), ("banner-dark.png", rgb(0xF7EEF1))] {
+for (name, color) in [("banner.png", rgb(0x0A1F44)), ("banner-dark.png", rgb(0xEEF4FF))] {
     let word = text("Notch Island", 210, .bold, color, kern: -5)
     let ws = word.size()
     let iconSize: CGFloat = 354
@@ -367,16 +372,16 @@ for (name, color) in [("banner.png", rgb(0x2A0B20)), ("banner-dark.png", rgb(0xF
 // MARK: - Social preview (1280 × 640)
 
 let social = render(1280, 640) { ctx, W, H in
-    ctx.drawLinearGradient(gradient([rgb(0x2A0B22), rgb(0x0C0409)], [0, 1]),
+    ctx.drawLinearGradient(gradient([rgb(0x0B1D4A), rgb(0x040814)], [0, 1]),
                            start: CGPoint(x: 0, y: H), end: CGPoint(x: W, y: 0), options: [])
-    ctx.drawRadialGradient(gradient([rgb(0xFF6A2B, 0.22), rgb(0xFF6A2B, 0)], [0, 1]),
+    ctx.drawRadialGradient(gradient([rgb(0x2E7CFF, 0.32), rgb(0x2E7CFF, 0)], [0, 1]),
                            startCenter: CGPoint(x: W * 0.85, y: 0), startRadius: 0,
                            endCenter: CGPoint(x: W * 0.85, y: 0), endRadius: 650, options: [])
     // The island hanging from the top edge
     ctx.addPath(notchPath(body: 300, height: 52, bottom: 15, top: 8, topCenter: CGPoint(x: W / 2, y: H + 0.5)))
     ctx.setFillColor(NSColor.black.cgColor); ctx.fillPath()
 
-    let word = text("Notch Island", 120, .bold, rgb(0xF7EEF1), kern: -3)
+    let word = text("Notch Island", 120, .bold, rgb(0xEEF4FF), kern: -3)
     let ws = word.size()
     let iconSize: CGFloat = 170
     let total = iconSize - 16 + ws.width
@@ -384,8 +389,74 @@ let social = render(1280, 640) { ctx, W, H in
     drawIcon(ctx, in: CGRect(x: x0 - 14, y: 330, width: iconSize, height: iconSize))
     word.draw(at: CGPoint(x: x0 + iconSize - 16, y: 330 + (iconSize - ws.height) / 2 + 4))
 
-    drawCentered(text("The notch, on every Mac.", 52, .semibold, rgb(0xEBDDE3)), cx: W / 2, top: 345, height: H)
-    drawCentered(text("Made for the MacBook Pro 2017  ·  Free and open source", 32, .medium, rgb(0xFF9A63)),
+    drawCentered(text("The notch comes alive.", 52, .semibold, rgb(0xDCE7FF)), cx: W / 2, top: 345, height: H)
+    drawCentered(text("Notch Island 4  ·  Live activities  ·  Free and open source", 32, .medium, rgb(0x7DB4FF)),
                  cx: W / 2, top: 440, height: H)
 }
 save(social, "social-preview.png")
+
+// MARK: - The island on a blue wallpaper (website and README)
+
+/// A render from `--render-island`, drawn 3 × as large as on screen.
+func island(_ name: String) -> NSImage? {
+    args.count > 3 ? NSImage(contentsOfFile: args[3] + "/island-\(name).png") : nil
+}
+
+/// A simple menu bar along the top: what the island sits in on a Mac without a notch.
+func menuBar(_ ctx: CGContext, W: CGFloat, H: CGFloat, scale: CGFloat) {
+    let height = 24 * scale
+    ctx.setFillColor(rgb(0xFFFFFF, 0.42).cgColor)
+    ctx.fill(CGRect(x: 0, y: H - height, width: W, height: height))
+    var x = 20 * scale
+    for (i, item) in ["Finder", "File", "Edit", "View"].enumerated() {
+        let a = text(item, 13 * scale, i == 0 ? .bold : .regular, rgb(0x1D1D1F))
+        a.draw(at: CGPoint(x: x, y: H - height + (height - a.size().height) / 2))
+        x += a.size().width + 17 * scale
+    }
+    let clock = text("Fri 18 Dec  16:40", 13 * scale, .regular, rgb(0x1D1D1F))
+    clock.draw(at: CGPoint(x: W - clock.size().width - 20 * scale, y: H - height + (height - clock.size().height) / 2))
+}
+
+/// The top of a screen with the island in one of its states.
+func screenTop(_ name: String, width: Int, height: Int, islands: [String], gap: CGFloat = 0) -> NSBitmapImageRep? {
+    let images = islands.compactMap(island)
+    guard images.count == islands.count, !images.isEmpty else { return nil }
+    let wallpaper = makeWallpaper(width: width, height: height)
+    return render(width, height) { ctx, W, H in
+        ctx.draw(wallpaper, in: CGRect(x: 0, y: 0, width: W, height: H))
+        menuBar(ctx, W: W, H: H, scale: 3)
+        for image in images {
+            let s = image.size
+            image.draw(in: CGRect(x: (W - s.width) / 2, y: H - s.height, width: s.width, height: s.height))
+        }
+    }
+}
+
+let features: [(String, [String], Int)] = [
+    ("v4-player.png", ["expanded"], 1060),
+    ("v4-apps.png", ["expanded-apps"], 1260),
+    ("v4-compact.png", ["compact"], 520),
+    ("v4-charging.png", ["activity-charging"], 520),
+    ("v4-low-battery.png", ["activity-low-battery"], 520),
+    ("v4-headphones.png", ["activity-headphones"], 560),
+    ("v4-volume.png", ["activity-volume"], 520),
+    ("v4-timer.png", ["compact-timer"], 520),
+    ("v4-timer-open.png", ["expanded-timer"], 1240),
+]
+for (file, islands, height) in features {
+    if let rep = screenTop(file, width: 2600, height: height, islands: islands) { save(rep, file) }
+}
+
+// MARK: - Background for screen recordings
+
+// With VIDEO_BG=<file.png>, also draws the empty top of a screen (wallpaper and menu bar) at 2 ×,
+// 1920 × 1000 pixels, for recordings of the real island to sit on.
+if let path = ProcessInfo.processInfo.environment["VIDEO_BG"] {
+    let wallpaper = makeWallpaper(width: 1920, height: 1000)
+    let rep = render(1920, 1000) { ctx, W, H in
+        ctx.draw(wallpaper, in: CGRect(x: 0, y: 0, width: W, height: H))
+        menuBar(ctx, W: W, H: H, scale: 2)
+    }
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
+    print("✓ \(path)")
+}

@@ -2,6 +2,25 @@
 
 New Mac models arrive roughly once a month. Each release lists them first.
 
+## 4.0 – 2026-12-18
+
+Notch Island 4 skips 3 and brings the biggest update yet: live activities, a timer, a new look and a welcome with a hello.
+
+### New
+
+- **A new look.** While the island shows something it rounds off into a pill, it springs open with a little bounce, and its content comes into focus as it grows. Closed, it still matches the notch you set.
+- **Live activities.** For a moment, the island shows when you plug in (Charging 80%), when the battery runs low (at 20% and 10%), when headphones or AirPods connect, with their name, and a slim bar when you change the volume.
+- **Timer.** Start a timer from the open island or the menu bar. The closed island shows the time left in orange. If music is playing, it moves into a small round bubble beside the island. Pause, resume or stop the timer in the open island; when it's done, you hear a sound.
+- **A star and the output in the player.** The star adds the song playing in Apple Music to your favorites. The button on the right shows where the sound plays and lets you switch between the Mac's speakers, headphones, a display and AirPlay.
+- **A welcome with a hello.** On the first launch, and once after updating, a handwritten hello greets you, then a short setup in the style of the Mac's own: choose your notch, your live activities and your apps.
+- **Settings › Live Activities** turns each live activity on or off.
+- **A blue icon** for Notch Island 4.
+
+### Improved
+
+- On a Mac with a real notch, live activities keep their words to the left and right of it, so nothing hides behind the notch.
+- The sound bars in the open player sit next to the song, in the colours of its cover.
+
 ## 2.2 – 2026-12-17
 
 ### New
