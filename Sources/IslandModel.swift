@@ -18,6 +18,10 @@ final class IslandModel: ObservableObject {
     let settings: IslandSettings
     let player: NowPlaying
     let activities: LiveActivities
+    /// The star in the player, for songs playing in Apple Music.
+    let favorite: MusicFavorite
+    /// Where the sound plays, for the button at the right of the player.
+    let outputs = OutputDevices()
 
     @Published private(set) var isExpanded = false
     /// False until the island has popped in after launch.
@@ -35,6 +39,8 @@ final class IslandModel: ObservableObject {
         self.settings = settings
         self.player = player
         self.activities = activities ?? LiveActivities(settings: settings)
+        self.favorite = MusicFavorite(player: player)
+        outputs.start()
         settings.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         self.activities.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)
         player.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &cancellables)

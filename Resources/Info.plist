@@ -13,7 +13,7 @@
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>LSUIElement</key><true/>
-	<key>NSAppleEventsUsageDescription</key><string>Notch Island shows the song that is playing in Music or Spotify and lets you play, pause and skip it from the island.</string>
+	<key>NSAppleEventsUsageDescription</key><string>Notch Island shows the song that is playing in Music or Spotify and lets you play, pause and skip it from the island, and add songs to your favorites in Music.</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSHumanReadableCopyright</key><string>Free and open source under the Apache License 2.0</string>
 	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
