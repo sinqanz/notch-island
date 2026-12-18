@@ -65,6 +65,7 @@ enum Demo {
             ("activity-volume", .activity, [], .volume(level: 0.62, muted: false)),
             ("activity-timer-done", .activity, [], .timerDone),
             ("compact-timer", .compact, [], nil),
+            ("activity-plugged-in", .activity, [], .power(percent: 100, charging: false)),
             ("expanded-timer", .expanded, [], nil),
         ]
         for (name, state, apps, activity) in renders {
@@ -73,7 +74,7 @@ enum Demo {
             if name.hasSuffix("-timer") { model.activities.timer.start(seconds: 299) } else { model.activities.timer.stop() }
             let size = model.size(for: state)
             let view = IslandRootView(model: model, fixedState: state)
-                .frame(width: size.width + 60, height: size.height + 40)
+                .frame(width: size.width + 60 + 2 * model.bubbleRoom, height: size.height + 40)
             let renderer = ImageRenderer(content: view)
             renderer.scale = 3
             guard let image = renderer.cgImage else { continue }

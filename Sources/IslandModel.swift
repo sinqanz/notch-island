@@ -9,7 +9,7 @@ enum IslandState: Equatable {
     case compact
     /// Opened by hover or click: the full player.
     case expanded
-    /// A live activity: the island stretches into a wide pill for a moment, like "Charging 80 %".
+    /// A live activity: the island stretches into a wide pill for a moment, like "Charging 80%".
     case activity
 }
 
@@ -59,7 +59,8 @@ final class IslandModel: ObservableObject {
     var animation: Animation {
         // With Reduce Motion on in System Settings › Accessibility › Display, the island opens without bouncing.
         let bounce = settings.springAnimation && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        return bounce ? .spring(response: 0.42, dampingFraction: 0.76) : .easeInOut(duration: 0.2)
+        // Like the Dynamic Island: a lively spring that overshoots a little as the island changes shape.
+        return bounce ? .spring(response: 0.5, dampingFraction: 0.72) : .easeInOut(duration: 0.2)
     }
 
     func setExpanded(_ expanded: Bool) {
@@ -88,6 +89,30 @@ final class IslandModel: ObservableObject {
 
     private var closedWidth: CGFloat { CGFloat(settings.width) + 2 * shoulder }
 
+    /// The real notch in the middle of the top edge, where nothing can be seen; zero on screens without one.
+    /// Live activities keep their words to the left and right of it, like the Dynamic Island around the camera.
+    var notchGap: CGFloat {
+        guard let screen = settings.resolvedScreen, screen.safeAreaInsets.top > 0 else { return 0 }
+        return screen.naturalNotchSize.width + 8
+    }
+
+    /// Headphones get two lines, like AirPods connecting on an iPhone, so their pill is a little taller.
+    private var activityIsTall: Bool {
+        if case .headphones = activities.banner?.kind { return true }
+        return false
+    }
+
+    /// A timer and music at once: the timer takes the island and the music moves into a small round
+    /// bubble beside it, like two live activities in the Dynamic Island.
+    func showsMusicBubble(in state: IslandState) -> Bool {
+        state == .compact && showsTimer && settings.showMusicWhilePlaying && player.isPlaying && player.hasSession
+    }
+
+    static let bubbleGap: CGFloat = 6
+    var bubbleSize: CGFloat { band }
+    /// How far the bubble reaches out beside the island.
+    var bubbleRoom: CGFloat { bubbleSize + Self.bubbleGap }
+
     /// Height of the row of apps at the bottom of the open island.
     static let appRowHeight: CGFloat = 64
 
@@ -109,7 +134,9 @@ final class IslandModel: ObservableObject {
         switch state {
         case .closed: size = CGSize(width: closedWidth, height: height)
         case .compact: size = CGSize(width: closedWidth + 2 * wing, height: height)
-        case .activity: size = CGSize(width: max(closedWidth + 2 * wing + 110, 400), height: height)
+        case .activity:
+            size = CGSize(width: max(closedWidth + 2 * wing + 110, 400, notchGap + 280),
+                          height: activityIsTall ? max(height, 48) : height)
         case .expanded:
             size = CGSize(width: max(460, closedWidth + 2 * wing + 40),
                           height: max(topInset + 168 + (appRow ? Self.appRowHeight : 0) + (timerRow ? Self.timerRowHeight : 0), height))
@@ -119,7 +146,19 @@ final class IslandModel: ObservableObject {
 
     func radii(for state: IslandState) -> (bottom: CGFloat, top: CGFloat) {
         let bottom = CGFloat(settings.bottomRadius), top = CGFloat(settings.topRadius)
-        return state == .expanded ? (max(bottom, 28), top) : (bottom, top)
+        switch state {
+        case .closed:
+            return (bottom, top)
+        case .compact, .activity:
+            // While it shows something it rounds off into a pill, like the Dynamic Island,
+            // as far as its height allows.
+            let h = size(for: state).height
+            let topExtent = min(top * IslandShape.extentFactor, h * 0.5)
+            let pill = (h - topExtent) / IslandShape.extentFactor
+            return (max(bottom, min(pill, 26)), top)
+        case .expanded:
+            return (max(bottom, 36), top)
+        }
     }
 }
 

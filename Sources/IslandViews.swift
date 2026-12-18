@@ -27,6 +27,13 @@ struct IslandRootView: View {
             // Apps dragged onto the island land in its row of apps. Not while rendering screenshots,
             // which can't draw a drop target.
             .modifier(AppDropTarget(model: model, isActive: fixedState == nil))
+            .overlay(alignment: .topTrailing) {
+                if model.showsMusicBubble(in: state) {
+                    MusicBubble(model: model, player: model.player)
+                        .offset(x: model.bubbleRoom)
+                        .transition(.scale(scale: 0.3, anchor: .leading).combined(with: .opacity))
+                }
+            }
             .shadow(color: .black.opacity(state == .expanded ? 0.3 : 0), radius: 14, x: 0, y: 6)
             Spacer(minLength: 0)
         }
@@ -53,21 +60,22 @@ private struct IslandContent: View {
 
     var body: some View {
         ZStack(alignment: .top) {
+            // Like the Dynamic Island, content comes into focus as the island grows, and blurs away as it shrinks.
             if state == .compact {
                 CompactPlayer(model: model, player: player)
-                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                    .transition(.asymmetric(insertion: .islandFocus(scale: 0.8).animation(.easeOut(duration: 0.3).delay(0.06)),
+                                            removal: .islandFocus(scale: 0.8).animation(.easeIn(duration: 0.12))))
             }
             if state == .activity, let banner = model.activities.banner {
                 ActivityBanner(model: model, banner: banner)
-                    .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.08)))
+                    .id(banner.id)
+                    .transition(.asymmetric(insertion: .islandFocus(scale: 0.9).animation(.easeOut(duration: 0.3).delay(0.08)),
+                                            removal: .islandFocus(scale: 0.9).animation(.easeIn(duration: 0.12))))
             }
             if state == .expanded {
                 ExpandedPlayer(model: model, player: player)
-                    .transition(.asymmetric(
-                        insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .top))
-                            .animation(.easeOut(duration: 0.24).delay(0.1)),
-                        removal: .opacity.animation(.easeIn(duration: 0.1))
-                    ))
+                    .transition(.asymmetric(insertion: .islandFocus(scale: 0.92).animation(.easeOut(duration: 0.32).delay(0.1)),
+                                            removal: .islandFocus(scale: 0.92).animation(.easeIn(duration: 0.12))))
             }
         }
     }
@@ -75,7 +83,8 @@ private struct IslandContent: View {
 
 // MARK: - Live activities
 
-/// The wide pill for a moment: what happened on the left, the detail on the right.
+/// The pill for a moment, laid out like the Dynamic Island: what happened on the left, the detail on the right,
+/// with the real notch (if there is one) kept clear in between.
 private struct ActivityBanner: View {
     @ObservedObject var model: IslandModel
     let banner: LiveActivities.Banner
@@ -84,42 +93,144 @@ private struct ActivityBanner: View {
     static let red = Color(red: 1, green: 0.27, blue: 0.23)
 
     var body: some View {
-        HStack(spacing: 8) {
-            switch banner.kind {
-            case let .power(percent, charging):
-                Text(charging ? "Charging" : "Connected to Power")
-                Spacer(minLength: 12)
-                Text("\(percent) %").foregroundColor(Self.green)
-                BatteryGlyph(level: Double(percent) / 100, color: Self.green, bolt: charging)
-            case let .lowBattery(percent):
+        let size = model.size(for: .activity)
+        content
+            .font(.system(size: 14, weight: .semibold).monospacedDigit())
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .padding(.horizontal, model.shoulder + 18)
+            .frame(width: size.width, height: rowHeight(in: size))
+            .accessibilityElement(children: .combine)
+    }
+
+    private func rowHeight(in size: CGSize) -> CGFloat {
+        if case .headphones = banner.kind { return min(size.height, max(model.band, 48)) }
+        return model.band
+    }
+
+    @ViewBuilder private var content: some View {
+        switch banner.kind {
+        case let .power(percent, charging):
+            Split(gap: model.notchGap) {
+                Text(charging ? "Charging" : "Plugged In")
+            } trailing: {
+                BatteryLevel(percent: percent, color: Self.green, bolt: charging)
+            }
+        case let .lowBattery(percent):
+            Split(gap: model.notchGap) {
                 Text("Low Battery")
-                Spacer(minLength: 12)
-                Text("\(percent) %").foregroundColor(Self.red)
-                BatteryGlyph(level: Double(percent) / 100, color: Self.red, bolt: false)
-            case let .headphones(name, symbol):
-                Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
-                Text(name)
-                Spacer(minLength: 12)
-                Text("Connected").foregroundColor(.white.opacity(0.55))
-            case .timerDone:
-                Image(systemName: "timer").foregroundColor(TimerRow.orange)
-                Text("Timer Done")
-                Spacer(minLength: 12)
-                Text("0:00").foregroundColor(TimerRow.orange)
-            case let .volume(level, muted):
-                Image(systemName: muted || level == 0 ? "speaker.slash.fill" : (level < 0.34 ? "speaker.wave.1.fill" : (level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill")))
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 26, alignment: .leading)
-                VolumeBar(level: muted ? 0 : Double(level))
-                    .accessibilityLabel(muted ? "Muted" : "Volume \(Int((level * 100).rounded())) percent")
+            } trailing: {
+                BatteryLevel(percent: percent, color: Self.red, bolt: false)
+            }
+        case let .headphones(name, symbol):
+            // Two lines, like AirPods connecting on an iPhone.
+            Split(gap: model.notchGap) {
+                HStack(spacing: 11) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 21, weight: .regular))
+                        .frame(width: 28)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Connected")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.white.opacity(0.55))
+                        Text(name)
+                    }
+                }
+            } trailing: {
+                EmptyView()
+            }
+        case .timerDone:
+            Split(gap: model.notchGap) {
+                HStack(spacing: 7) {
+                    Image(systemName: "timer")
+                    Text("Timer Done")
+                }
+                .foregroundColor(TimerRow.orange)
+            } trailing: {
+                Text("0:00").font(.system(size: 17, weight: .semibold).monospacedDigit()).foregroundColor(TimerRow.orange)
+            }
+        case let .volume(level, muted):
+            let symbol = muted || level == 0 ? "speaker.slash.fill" : (level < 0.34 ? "speaker.wave.1.fill" : (level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"))
+            let icon = Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: 26, alignment: .leading)
+            let bar = VolumeBar(level: muted ? 0 : Double(level))
+                .accessibilityLabel(muted ? "Muted" : "Volume \(Int((level * 100).rounded())) percent")
+            if model.notchGap > 0 {
+                Split(gap: model.notchGap) { icon } trailing: { bar }
+            } else {
+                HStack(spacing: 8) { icon; bar }
             }
         }
-        .font(.system(size: 13, weight: .semibold).monospacedDigit())
-        .foregroundColor(.white)
-        .lineLimit(1)
-        .padding(.horizontal, model.shoulder + 16)
-        .frame(width: model.size(for: .activity).width, height: model.band)
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lays out a live activity like the Dynamic Island around its camera: one part on the left,
+/// one on the right, and a gap in between where a real notch would hide anything.
+private struct Split<Leading: View, Trailing: View>: View {
+    let gap: CGFloat
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 0) {
+            leading.frame(maxWidth: .infinity, alignment: .leading)
+            Color.clear.frame(width: gap)
+            trailing.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+}
+
+/// "80%" and a small battery, in green or red.
+private struct BatteryLevel: View {
+    let percent: Int
+    let color: Color
+    let bolt: Bool
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Text("\(percent)%").foregroundColor(color)
+            BatteryGlyph(level: Double(percent) / 100, color: color, bolt: bolt)
+        }
+    }
+}
+
+/// The music, in a small round bubble beside the island while a timer has the island itself.
+private struct MusicBubble: View {
+    @ObservedObject var model: IslandModel
+    @ObservedObject var player: NowPlaying
+
+    var body: some View {
+        let d = model.bubbleSize
+        ZStack {
+            Circle().fill(Color.black)
+            SoundBars(color: player.accent, isPlaying: player.isPlaying, height: d * 0.36)
+        }
+        .frame(width: d, height: d)
+        .contentShape(Circle())
+        .onTapGesture { model.tapped() }
+        .accessibilityElement()
+        .accessibilityLabel("Now Playing: \(player.title)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Comes into focus: from blurred, faded and a little smaller, to sharp. Content in the Dynamic Island appears like this.
+private struct IslandFocus: ViewModifier {
+    let hidden: Bool
+    let scale: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .blur(radius: hidden ? 8 : 0)
+            .opacity(hidden ? 0 : 1)
+            .scaleEffect(hidden ? scale : 1, anchor: .top)
+    }
+}
+
+extension AnyTransition {
+    static func islandFocus(scale: CGFloat) -> AnyTransition {
+        .modifier(active: IslandFocus(hidden: true, scale: scale), identity: IslandFocus(hidden: false, scale: scale))
     }
 }
 
@@ -300,43 +411,45 @@ private struct ExpandedPlayer: View {
     var body: some View {
         let size = model.size(for: .expanded)
         VStack(spacing: 0) {
-            // The strip a real notch would cover: the source app on the left, sound bars on the right.
+            // The strip a real notch would cover: the playing app on the left, the timer on the right.
             HStack {
                 if let icon = player.appIcon {
-                    Image(nsImage: icon).resizable().frame(width: 16, height: 16)
+                    Image(nsImage: icon).resizable().frame(width: 15, height: 15)
                 }
                 Spacer()
-                if player.hasSession {
-                    SoundBars(color: player.accent, isPlaying: player.isPlaying, height: 13)
-                }
                 if model.settings.timerActivity && !model.activities.timer.isActive {
                     TimerMenu(timer: model.activities.timer)
                 }
             }
-            .padding(.horizontal, model.shoulder + 22)
+            .padding(.horizontal, model.shoulder + 24)
             .frame(height: model.topInset)
 
             VStack(spacing: 12) {
                 HStack(spacing: 14) {
                     // Clicking the cover brings the music app to the front.
                     Button { player.openApp() } label: {
-                        Artwork(image: player.artwork, appIcon: player.appIcon, size: 56, radius: 12)
+                        Artwork(image: player.artwork, appIcon: player.appIcon, size: 58, radius: 13)
                     }
                     .buttonStyle(.plain)
                     // Only clickable when the app is known, but never greyed out: it's the cover, not a control.
                     .allowsHitTesting(player.appBundleIdentifier != nil)
                     .help("Open the app that's playing")
                     .accessibilityLabel("Open the app that's playing")
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(player.hasSession ? player.title : "Not Playing")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.white)
                         Text(player.hasSession ? player.artist : "Play something in Music or Spotify")
-                            .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.6))
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.55))
                     }
                     .lineLimit(1)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
+                    // Beside the song, in the colour of its cover, like the Dynamic Island.
+                    if player.hasSession {
+                        SoundBars(color: player.accent, isPlaying: player.isPlaying, height: 18)
+                            .padding(.trailing, 4)
+                    }
                 }
 
                 if player.hasSession, player.duration > 0 {
@@ -361,8 +474,8 @@ private struct ExpandedPlayer: View {
                 }
                 .disabled(!player.hasSession)
             }
-            .padding(.horizontal, model.shoulder + 22)
-            .padding(.top, 4)
+            .padding(.horizontal, model.shoulder + 24)
+            .padding(.top, 2)
 
             Spacer(minLength: 0)
 
