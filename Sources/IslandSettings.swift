@@ -67,13 +67,29 @@ final class IslandSettings: ObservableObject {
     /// How many apps fit in the row of the open island.
     static let maxApps = 6
 
+    /// Live activity: a moment on the island when the Mac is plugged in or its battery runs low.
+    @Published var batteryActivity: Bool { didSet { defaults.set(batteryActivity, forKey: Keys.batteryActivity) } }
+    /// Live activity: AirPods or other headphones connecting.
+    @Published var headphonesActivity: Bool { didSet { defaults.set(headphonesActivity, forKey: Keys.headphonesActivity) } }
+    /// Live activity: a timer you can start from the island or the menu bar.
+    @Published var timerActivity: Bool { didSet { defaults.set(timerActivity, forKey: Keys.timerActivity) } }
+    /// Live activity: a volume bar when the volume changes.
+    @Published var volumeActivity: Bool { didSet { defaults.set(volumeActivity, forKey: Keys.volumeActivity) } }
+
+    /// The welcome with the hello opens once for each new welcome: on the first launch, and again after a big update.
+    static let welcome = 4
+    /// The last welcome this Mac has seen; 0 before any.
+    @Published var welcomeSeen: Int { didSet { defaults.set(welcomeSeen, forKey: Keys.welcomeSeen) } }
+
     let isFirstLaunch: Bool
 
     private enum Keys {
         static let visible = "isVisible", width = "width", height = "height"
         static let bottom = "bottomRadius", top = "topRadius", spring = "springAnimation", screen = "screenName"
         static let openMode = "openMode", music = "showMusicWhilePlaying", shortcut = "shortcut"
-        static let apps = "apps", showApps = "showApps"
+        static let apps = "apps", showApps = "showApps", welcomeSeen = "welcomeSeen"
+        static let batteryActivity = "batteryActivity", headphonesActivity = "headphonesActivity", volumeActivity = "volumeActivity"
+        static let timerActivity = "timerActivity"
     }
 
     init(defaults d: UserDefaults = .standard) {
@@ -91,6 +107,11 @@ final class IslandSettings: ObservableObject {
         shortcut = d.object(forKey: Keys.shortcut) as? Bool ?? true
         apps = d.stringArray(forKey: Keys.apps) ?? []
         showApps = d.object(forKey: Keys.showApps) as? Bool ?? true
+        welcomeSeen = d.integer(forKey: Keys.welcomeSeen)
+        batteryActivity = d.object(forKey: Keys.batteryActivity) as? Bool ?? true
+        headphonesActivity = d.object(forKey: Keys.headphonesActivity) as? Bool ?? true
+        volumeActivity = d.object(forKey: Keys.volumeActivity) as? Bool ?? true
+        timerActivity = d.object(forKey: Keys.timerActivity) as? Bool ?? true
         if isFirstLaunch { apply(.notch) }
     }
 
@@ -109,6 +130,10 @@ final class IslandSettings: ObservableObject {
         showMusicWhilePlaying = true
         shortcut = true
         showApps = true
+        batteryActivity = true
+        headphonesActivity = true
+        volumeActivity = true
+        timerActivity = true
         apply(.notch)
     }
 
@@ -128,6 +153,15 @@ final class IslandSettings: ObservableObject {
 
     func removeApp(_ id: String) {
         apps.removeAll { $0 == id }
+    }
+
+    /// The preset the island looks like right now, if any.
+    var matchingPreset: IslandPreset? {
+        let base = resolvedScreen?.naturalNotchSize ?? CGSize(width: 200, height: 33)
+        return IslandPreset.allCases.first { preset in
+            let v = preset.values(base: base)
+            return v.width.rounded() == width && v.height.rounded() == height && v.bottom.rounded() == bottomRadius && v.top.rounded() == topRadius
+        }
     }
 
     func apply(_ preset: IslandPreset) {

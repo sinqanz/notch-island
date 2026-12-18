@@ -114,8 +114,9 @@ final class IslandController {
         guard let screen = settings.resolvedScreen else { return }
         let sf = screen.frame
         // Leave room for the row of apps, so the island can grow into it while apps are dragged over it.
-        let open = model.size(for: .expanded, appRow: settings.showApps), compact = model.size(for: .compact)
-        let w = min(max(open.width, compact.width) + 80, sf.width).rounded()
+        let open = model.size(for: .expanded, appRow: settings.showApps, timerRow: settings.timerActivity), compact = model.size(for: .compact)
+        let activity = model.size(for: .activity)
+        let w = min(max(open.width, compact.width + 2 * model.bubbleRoom, activity.width) + 80, sf.width).rounded()
         let h = min(max(open.height, CGFloat(settings.height)) + 50, sf.height).rounded()
         let frame = NSRect(x: (sf.midX - w / 2).rounded(), y: sf.maxY - h, width: w, height: h)
         if window.frame != frame { window.setFrame(frame, display: true) }
@@ -144,7 +145,9 @@ final class IslandController {
             window.ignoresMouseEvents = true
             return
         }
-        var zone = islandRect(model.state).insetBy(dx: -4, dy: 0)
+        // The music bubble beside a running timer counts as part of the island.
+        let bubble = model.showsMusicBubble(in: model.state) ? model.bubbleRoom : 0
+        var zone = islandRect(model.state).insetBy(dx: -4 - bubble, dy: 0)
         zone.size.height += 4   // the very top row of pixels counts too
         let inside = zone.contains(NSEvent.mouseLocation)
         if window.ignoresMouseEvents == inside { window.ignoresMouseEvents = !inside }
