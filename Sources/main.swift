@@ -21,6 +21,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
+        // `-NIAppearance dark` or `light` overrides the Mac's appearance, for screenshots of both.
+        switch UserDefaults.standard.string(forKey: "NIAppearance") {
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        default: break
+        }
         if UserDefaults.standard.bool(forKey: "NIDemo") { Demo.fill(player) }
         let content = IslandHostingView(rootView: IslandRootView(model: model))
         content.sizingOptions = []
@@ -171,8 +177,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.titleVisibility = .hidden
             w.title = "Welcome to Notch Island"
             w.isMovableByWindowBackground = true
-            w.appearance = NSAppearance(named: .darkAqua)
-            w.backgroundColor = NSColor(white: 0.035, alpha: 1)
+            // Like the setup assistant: light or dark with the Mac, and only a close button.
+            w.backgroundColor = .windowBackgroundColor
+            w.standardWindowButton(.miniaturizeButton)?.isHidden = true
+            w.standardWindowButton(.zoomButton)?.isHidden = true
             w.isReleasedWhenClosed = false
             w.level = NSWindow.Level(rawValue: IslandWindow.islandLevel.rawValue + 1)
             w.center()

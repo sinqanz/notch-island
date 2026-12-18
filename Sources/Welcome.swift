@@ -152,117 +152,132 @@ private struct HelloGreeting: View {
 // MARK: - The setup window
 
 enum WelcomePage: Int, CaseIterable {
-    case hello, welcome, notch, musicAndApps, done
+    case hello, welcome, notch, liveActivities, musicAndApps, done
 }
 
+/// The setup, laid out like the Mac's own setup assistant: a symbol, a title and a few words on top,
+/// one thing to choose in the middle, and Back and Continue at the bottom right.
+/// It follows the Mac's light or dark appearance; only the hello stays on black.
 struct WelcomeView: View {
     @ObservedObject var settings: IslandSettings
     @State var page: WelcomePage
     let finish: () -> Void
 
+    static let size = CGSize(width: 800, height: 600)
+
+    @State private var forward = true
+    @State private var helloWritten = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
-            // A dark backdrop with a soft light from the top, like the island's glow.
-            // It reaches up under the title bar, so the window is one dark surface.
-            Color(red: 0.035, green: 0.035, blue: 0.045).ignoresSafeArea()
-            RadialGradient(colors: [Color(red: 0.32, green: 0.36, blue: 0.62).opacity(0.35), .clear],
-                           center: .top, startRadius: 0, endRadius: 520)
-                .ignoresSafeArea()
+            Color(nsColor: .windowBackgroundColor).ignoresSafeArea()
+            if page == .hello {
+                Color.black.ignoresSafeArea().transition(.opacity)
+            }
 
             VStack(spacing: 0) {
-                Group {
-                    switch page {
-                    case .hello: HelloPage(next: { go(.welcome) })
-                    case .welcome: WelcomePageView()
-                    case .notch: NotchPage(settings: settings)
-                    case .musicAndApps: MusicAndAppsPage(settings: settings)
-                    case .done: DonePage()
+                ZStack {
+                    Group {
+                        switch page {
+                        case .hello: HelloPage()
+                        case .welcome: WelcomePageView()
+                        case .notch: NotchPage(settings: settings)
+                        case .liveActivities: LiveActivitiesPage(settings: settings)
+                        case .musicAndApps: MusicAndAppsPage(settings: settings)
+                        case .done: DonePage()
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(pageTransition)
+                    .id(page)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 24)), removal: .opacity.combined(with: .offset(x: -24))))
-                .id(page)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { if page == .hello && helloWritten { next() } }
 
-                if page != .hello {
-                    bottomBar
-                }
+                bottomBar
+                    .environment(\.colorScheme, page == .hello ? .dark : colorScheme)
             }
         }
-        .frame(width: 760, height: 540)
-        .preferredColorScheme(.dark)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .onAppear {
+            // Continue shows once the word is written, so the hello gets the stage first.
+            let wait = page == .hello && !reduceMotion ? HelloShape.duration : 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+                withAnimation(.easeOut(duration: 0.6)) { helloWritten = true }
+            }
+        }
     }
 
     private var bottomBar: some View {
-        HStack {
-            Button("Back") { go(WelcomePage(rawValue: page.rawValue - 1) ?? .hello) }
-                .buttonStyle(QuietButtonStyle())
+        VStack(spacing: 0) {
+            Divider().opacity(page == .hello ? 0 : 1)
+            HStack(spacing: 12) {
+                Spacer()
+                if page != .hello {
+                    Button { go(WelcomePage(rawValue: page.rawValue - 1) ?? .hello) } label: {
+                        Text("Back").frame(minWidth: 52)
+                    }
+                    .focusable(false)
+                }
+                Button(action: next) {
+                    Text(page == .done ? "Start Using Notch Island" : "Continue").frame(minWidth: 52)
+                }
                 .focusable(false)
-                .keyboardShortcut(.leftArrow, modifiers: [])
-            Spacer()
-            PageDots(count: WelcomePage.allCases.count - 1, current: page.rawValue - 1)
-            Spacer()
-            if page == .done {
-                Button("Start Using Notch Island", action: finish)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .focusable(false)
-                    .keyboardShortcut(.defaultAction)
-            } else {
-                Button("Continue") { go(WelcomePage(rawValue: page.rawValue + 1) ?? .done) }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .focusable(false)
-                    .keyboardShortcut(.defaultAction)
+                .opacity(page != .hello || helloWritten ? 1 : 0)
             }
+            .controlSize(.large)
+            .padding(.horizontal, 22)
+            .frame(height: 62)
         }
-        .padding(.horizontal, 32)
-        .padding(.bottom, 28)
+        // Return continues, as in the setup assistant, without turning Continue into a blue button.
+        .background(
+            Button("", action: next)
+                .keyboardShortcut(.defaultAction)
+                .opacity(0)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        )
     }
 
-    private func go(_ next: WelcomePage) {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { page = next }
+    private var pageTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        let dx: CGFloat = 40
+        return .asymmetric(insertion: .opacity.combined(with: .offset(x: forward ? dx : -dx)),
+                           removal: .opacity.combined(with: .offset(x: forward ? -dx : dx)))
+    }
+
+    private func next() {
+        if page == .done { finish() } else if page != .hello || helloWritten { go(WelcomePage(rawValue: page.rawValue + 1) ?? .done) }
+    }
+
+    private func go(_ target: WelcomePage) {
+        guard target != page else { return }
+        forward = target.rawValue > page.rawValue
+        withAnimation(.easeInOut(duration: 0.4)) { page = target }
     }
 }
 
 private struct HelloPage: View {
-    let next: () -> Void
-    @State private var showButton = false
-
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            HelloGreeting().frame(height: 200)
-            Spacer()
-            Button("Get Started", action: next)
-                .buttonStyle(PrimaryButtonStyle(wide: true))
-                .focusable(false)
-                .keyboardShortcut(.defaultAction)
-                .opacity(showButton ? 1 : 0)
-                .padding(.bottom, 44)
-        }
-        .onAppear {
-            // The button fades in once the word is written, so the hello gets the stage first.
-            DispatchQueue.main.asyncAfter(deadline: .now() + HelloShape.duration) {
-                withAnimation(.easeOut(duration: 0.6)) { showButton = true }
-            }
-        }
+        HelloGreeting()
+            .frame(height: 200)
+            .offset(y: 17) // centred in the whole window, not just above the bar
     }
 }
 
 private struct WelcomePageView: View {
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-            PageTitle(title: "Welcome to Notch Island",
-                      text: "A notch for your Mac, with your music and your favourite apps one hover away. Setting it up takes less than a minute.")
-                .padding(.top, 18)
-            VStack(alignment: .leading, spacing: 16) {
-                Feature(symbol: "music.note", title: "Your music, one hover away", text: "Point at the island to see what's playing and control it.")
-                Feature(symbol: "square.grid.2x2", title: "Your apps, right there", text: "Drag apps onto the island and open them with one click.")
-                Feature(symbol: "keyboard", title: "One shortcut away", text: "Control-Option-N opens the island from any app.")
+        SetupPage(image: NSApp.applicationIconImage,
+                  title: "Welcome to Notch Island",
+                  text: "A notch at the top of your screen that comes alive when something happens. It shows your music, live activities and your favorite apps. Setting it up takes about a minute.") {
+            HStack(spacing: 12) {
+                InfoCard(symbol: "music.note", title: "Music", text: "See and control what's playing.")
+                InfoCard(symbol: "battery.100.bolt", title: "Live Activities", text: "Charging, headphones, volume and timers.")
+                InfoCard(symbol: "square.grid.2x2", title: "Apps", text: "Your favorite apps, one click away.")
             }
-            .frame(width: 420)
-            .padding(.top, 28)
-            Spacer()
         }
     }
 }
@@ -272,23 +287,187 @@ private struct NotchPage: View {
     @State private var chosen: IslandPreset?
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            PageTitle(title: "Choose your notch",
-                      text: "Look at the top of your screen: the island changes as you choose. You can fine-tune it in the settings later.")
-            HStack(spacing: 14) {
+        SetupPage(symbol: "laptopcomputer",
+                  title: "Choose Your Notch",
+                  text: "Look at the top of your screen: the island changes as you choose. You can fine-tune its size in Settings at any time.") {
+            HStack(spacing: 12) {
                 ForEach(IslandPreset.allCases) { preset in
                     PresetCard(preset: preset, selected: chosen == preset) {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { chosen = preset }
+                        chosen = preset
                         settings.apply(preset)
                         settings.isVisible = true
                     }
                 }
             }
-            .padding(.top, 34)
-            Spacer()
         }
         .onAppear { chosen = chosen ?? settings.matchingPreset }
+    }
+}
+
+private struct LiveActivitiesPage: View {
+    @ObservedObject var settings: IslandSettings
+
+    var body: some View {
+        SetupPage(symbol: "bell.badge",
+                  title: "Live Activities",
+                  text: "When something happens on your Mac, the island shows it for a moment and then gets out of the way. You can change these at any time in Settings.") {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("What should the island show?")
+                    .font(.system(size: 13))
+                    .padding(.bottom, 2)
+                Choice(title: "Battery and Charging", text: "When you plug in, and when the battery runs low.", isOn: $settings.batteryActivity)
+                Choice(title: "Headphones", text: "When headphones or speakers connect.", isOn: $settings.headphonesActivity)
+                Choice(title: "Volume", text: "A slim bar when you change the volume.", isOn: $settings.volumeActivity)
+                Choice(title: "Timer", text: "Start a timer from the island or the menu bar.", isOn: $settings.timerActivity)
+            }
+            .frame(width: 380, alignment: .leading)
+        }
+    }
+}
+
+private struct MusicAndAppsPage: View {
+    @ObservedObject var settings: IslandSettings
+
+    var body: some View {
+        let apps = settings.apps.compactMap(IslandApp.init(id:))
+        SetupPage(symbol: "square.grid.2x2",
+                  title: "Music and Apps",
+                  text: "While Music, Spotify or your browser plays, the island shows the song. Below the player it keeps a few apps ready to open. Drag apps onto the island, or add them here.") {
+            VStack(spacing: 14) {
+                HStack(spacing: 12) {
+                    ForEach(apps) { app in
+                        Image(nsImage: app.icon).resizable().interpolation(.high).frame(width: 44, height: 44).help(app.name)
+                    }
+                    if apps.isEmpty {
+                        Text("No apps yet").font(.system(size: 13)).foregroundColor(.secondary)
+                    }
+                }
+                .frame(width: 440, height: 76)
+                .background(Card())
+                Button("Add Apps…") { AppPicker.choose { settings.addApps($0) } }
+                    .focusable(false)
+                    .disabled(settings.apps.count >= IslandSettings.maxApps)
+            }
+        }
+    }
+}
+
+private struct DonePage: View {
+    @State private var loginEnabled = SMAppService.mainApp.status == .enabled
+
+    var body: some View {
+        SetupPage(symbol: "checkmark.circle",
+                  title: "You're All Set",
+                  text: "Point at the island to open it, or press Control-Option-N in any app. Notch Island lives in the menu bar, where you'll also find its settings.") {
+            Toggle("Open Notch Island when you log in", isOn: Binding(get: { loginEnabled }, set: setLogin))
+                .toggleStyle(.checkbox)
+                .focusable(false)
+        }
+    }
+
+    private func setLogin(_ on: Bool) {
+        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch {}
+        loginEnabled = SMAppService.mainApp.status == .enabled
+    }
+}
+
+// MARK: - Pieces
+
+/// One page of the setup: a blue symbol (or the app's icon), a bold title, a few centred words, and what to choose.
+private struct SetupPage<Content: View>: View {
+    var symbol: String? = nil
+    var image: NSImage? = nil
+    let title: String
+    let text: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                if let image {
+                    Image(nsImage: image).resizable().interpolation(.high).frame(width: 88, height: 88)
+                } else if let symbol {
+                    Image(systemName: symbol).font(.system(size: 58)).foregroundColor(.blue)
+                }
+            }
+            .frame(height: 88)
+            .padding(.top, 54)
+            .accessibilityHidden(true)
+            Text(title)
+                .font(.system(size: 26, weight: .bold))
+                .padding(.top, 20)
+            Text(text)
+                .font(.system(size: 13))
+                .lineSpacing(2)
+                .multilineTextAlignment(.center)
+                .frame(width: 560)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+            content
+                .padding(.top, 34)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// A plain card: white in light mode, a little lighter than the window in dark mode.
+private struct Card: View {
+    var selected = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        shape
+            .fill(Color(nsColor: Self.fill))
+            .shadow(color: .black.opacity(0.1), radius: 1.5, y: 0.5)
+            .overlay(shape.strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.06), lineWidth: selected ? 3 : 1))
+    }
+
+    static let fill = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(white: 1, alpha: 0.08) : .white
+    }
+}
+
+private struct InfoCard: View {
+    let symbol: String
+    let title: String
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 26, weight: .light))
+                .foregroundColor(.secondary)
+                .frame(height: 34)
+            Text(title).font(.system(size: 13, weight: .semibold))
+            Text(text)
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 14)
+        .frame(width: 164, height: 146)
+        .background(Card())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A checkbox with a line of explanation under its title.
+private struct Choice: View {
+    let title: String
+    let text: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 13))
+                Text(text).font(.system(size: 11)).foregroundColor(.secondary)
+            }
+        }
+        .toggleStyle(.checkbox)
+        .focusable(false)
     }
 }
 
@@ -296,29 +475,27 @@ private struct PresetCard: View {
     let preset: IslandPreset
     let selected: Bool
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 // The top of a screen with this preset's notch, drawn larger than life so the sizes are easy to tell apart.
                 let v = preset.values(base: CGSize(width: 10, height: 10))
                 ZStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(0.08))
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.07))
+                    Rectangle().fill(Color.primary.opacity(0.07)).frame(height: 9)
                     NotchMini(width: 30 + v.width * 2.2, height: 8 + v.height * 0.8)
                 }
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .frame(width: 128, height: 72)
-                Text(preset.title).font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
+                Text(preset.title).font(.system(size: 13, weight: selected ? .semibold : .regular))
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(selected ? 0.12 : (hovering ? 0.08 : 0.05))))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.white.opacity(selected ? 0.85 : 0.1), lineWidth: selected ? 2 : 1))
-            .scaleEffect(hovering ? 1.02 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: hovering)
+            .background(Card(selected: selected))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .focusable(false)
-        .onHover { hovering = $0 }
         .accessibilityLabel(preset.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -346,194 +523,5 @@ private struct UnevenNotch: Shape {
         p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - radius), control: CGPoint(x: r.minX, y: r.maxY))
         p.closeSubpath()
         return p
-    }
-}
-
-private struct MusicAndAppsPage: View {
-    @ObservedObject var settings: IslandSettings
-
-    var body: some View {
-        let apps = settings.apps.compactMap(IslandApp.init(id:))
-        VStack(spacing: 0) {
-            Spacer()
-            PageTitle(title: "Music and apps",
-                      text: "While Music, Spotify or your browser plays, the island shows the song. Point at it for the full player.")
-            VStack(spacing: 16) {
-                HStack(spacing: 10) {
-                    ForEach(apps) { app in
-                        Image(nsImage: app.icon).resizable().interpolation(.high).frame(width: 44, height: 44).help(app.name)
-                    }
-                    if apps.isEmpty {
-                        Text("Drag apps from the Dock or Finder onto the island, or add some now.")
-                            .font(.system(size: 13)).foregroundColor(.white.opacity(0.6))
-                    }
-                }
-                .frame(height: 48)
-                Button("Add Apps…") { AppPicker.choose { settings.addApps($0) } }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .focusable(false)
-                    .disabled(settings.apps.count >= IslandSettings.maxApps)
-            }
-            .padding(24)
-            .frame(width: 460)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.08)))
-            .padding(.top, 30)
-            Spacer()
-        }
-    }
-}
-
-private struct DonePage: View {
-    @State private var loginEnabled = SMAppService.mainApp.status == .enabled
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 54, weight: .regular))
-                .foregroundStyle(.white, Color.white.opacity(0.15))
-            PageTitle(title: "You're all set", text: "Notch Island lives in the menu bar under the notch icon, where you'll find the settings.")
-                .padding(.top, 16)
-            VStack(alignment: .leading, spacing: 16) {
-                Feature(symbol: "cursorarrow", title: "Point at the island", text: "It opens, and closes again when you move away.")
-                Feature(symbol: "keyboard", title: "Control-Option-N", text: "Opens and closes the island from anywhere.")
-                Toggle(isOn: Binding(get: { loginEnabled }, set: setLogin)) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Open at Login").font(.system(size: 14, weight: .semibold))
-                        Text("Start Notch Island when you log in.").font(.system(size: 12)).foregroundColor(.white.opacity(0.6))
-                    }
-                }
-                .toggleStyle(.switch)
-                .focusable(false)
-                .padding(.leading, 46)
-            }
-            .frame(width: 420)
-            .padding(.top, 26)
-            Spacer()
-        }
-    }
-
-    private func setLogin(_ on: Bool) {
-        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch {}
-        loginEnabled = SMAppService.mainApp.status == .enabled
-    }
-}
-
-// MARK: - Pieces
-
-private struct PageTitle: View {
-    let title: String
-    let text: String
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Text(title).font(.system(size: 30, weight: .semibold)).foregroundColor(.white)
-            Text(text)
-                .font(.system(size: 15))
-                .foregroundColor(.white.opacity(0.65))
-                .multilineTextAlignment(.center)
-                .frame(width: 480)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
-private struct Feature: View {
-    let symbol: String
-    let title: String
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundColor(.white)
-                .frame(width: 32, height: 32)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white.opacity(0.1)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 14, weight: .semibold)).foregroundColor(.white)
-                Text(text).font(.system(size: 13)).foregroundColor(.white.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-    }
-}
-
-private struct PageDots: View {
-    let count: Int
-    let current: Int
-
-    var body: some View {
-        HStack(spacing: 7) {
-            ForEach(0..<count, id: \.self) { i in
-                Capsule()
-                    .fill(Color.white.opacity(i == current ? 0.9 : 0.25))
-                    .frame(width: i == current ? 18 : 7, height: 7)
-            }
-        }
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: current)
-        .accessibilityElement()
-        .accessibilityLabel("Step \(current + 1) of \(count)")
-    }
-}
-
-/// A white pill with dark text, the main button on every page.
-private struct PrimaryButtonStyle: ButtonStyle {
-    var wide = false
-    func makeBody(configuration: Configuration) -> some View {
-        PressableLabel(configuration: configuration) { hovering in
-            configuration.label
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(.black)
-                .padding(.horizontal, wide ? 34 : 22)
-                .frame(height: 36)
-                .background(Capsule().fill(Color.white.opacity(hovering ? 1 : 0.92)))
-        }
-    }
-}
-
-/// A quiet, translucent pill for things you can also do later.
-private struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        PressableLabel(configuration: configuration) { hovering in
-            configuration.label
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.white)
-                .padding(.horizontal, 18)
-                .frame(height: 32)
-                .background(Capsule().fill(Color.white.opacity(hovering ? 0.18 : 0.12)))
-        }
-    }
-}
-
-/// Plain text, for Back.
-private struct QuietButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        PressableLabel(configuration: configuration) { hovering in
-            configuration.label
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.white.opacity(hovering ? 0.95 : 0.6))
-                .padding(.horizontal, 10)
-                .frame(height: 36)
-        }
-    }
-}
-
-/// Shrinks a little while pressed, brightens on hover, and dims when disabled.
-private struct PressableLabel<Label: View>: View {
-    let configuration: ButtonStyle.Configuration
-    @ViewBuilder let label: (Bool) -> Label
-    @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        label(hovering && isEnabled)
-            .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .opacity(isEnabled ? 1 : 0.4)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
-            .animation(.easeOut(duration: 0.15), value: hovering)
-            .onHover { hovering = $0 }
     }
 }
